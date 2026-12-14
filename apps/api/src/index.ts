@@ -1,11 +1,54 @@
 import { Hono } from "hono";
-import { logger } from "hono/logger";
+import { HTTPException } from "hono/http-exception";
 import type { Health } from "@field/shared";
-const app = new Hono();
-app.use("*", logger());
-app.get("/health", (c) =>
-  c.json({ status: "ok", version: 1 } satisfies Health),
-);
-app.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));
-app.onError((_, c) => c.json({ error: { code: "INTERNAL_ERROR" } }, 500));
-export default app;
+import { database } from "./repositories/database";
+import type { Reader } from "./repositories/catalogue";
+import { routes, type Bindings } from "./routes/catalogue";
+import { publicAccess, publicCache } from "./middleware/public";
+
+export function createApp(open: (env: Bindings) => Reader) {
+  const app = new Hono<{ Bindings: Bindings }>();
+  app.use("*", async (c, next) => {
+    const start = Date.now();
+    await next();
+    console.info(
+      JSON.stringify({
+        method: c.req.method,
+        path: c.req.path,
+        status: c.res.status,
+        ms: Date.now() - start,
+      }),
+    );
+  });
+  app.get("/health", (c) =>
+    c.json({ status: "ok", version: 1 } satisfies Health),
+  );
+  app.use("/api/v1/*", publicAccess, publicCache);
+  app.route("/api/v1", routes(open));
+  app.notFound((c) => c.json({ error: { code: "NOT_FOUND" } }, 404));
+  app.onError((err, c) => {
+    const status = err instanceof HTTPException ? err.status : 500;
+    c.header("Cache-Control", "no-store");
+    return c.json(
+      {
+        error: {
+          code:
+            status === 400
+              ? "INVALID_REQUEST"
+              : status === 404
+                ? "NOT_FOUND"
+                : "INTERNAL_ERROR",
+        },
+      },
+      status,
+    );
+  });
+  return app;
+}
+export default createApp((env) => {
+  const client = database(env);
+  return {
+    query: (q) => client.$queryRaw(q),
+    close: () => client.$disconnect(),
+  };
+});
