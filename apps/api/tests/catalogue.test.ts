@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src";
-import { postgres, connection } from "./postgres";
+import { postgres, connection } from "../scripts/postgres-local";
 import type { PGlite } from "@electric-sql/pglite";
 import type { Bindings } from "../src/routes/catalogue";
 

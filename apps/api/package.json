@@ -7,7 +7,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "generate": "prisma generate",
-    "import:dataset": "tsx --env-file-if-exists=.env scripts/import.ts"
+    "import:dataset": "tsx --env-file-if-exists=.env scripts/import.ts",
+    "phone": "tsx scripts/phone.ts"
   },
   "dependencies": {
     "hono": "^4",

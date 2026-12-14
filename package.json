@@ -6,7 +6,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r --if-present test",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "phone": "pnpm --filter @field/api phone"
   },
   "dependencies": {},
   "devDependencies": {

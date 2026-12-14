@@ -1,7 +1,7 @@
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
 import { readFile } from "node:fs/promises";
-import type { ImportConnection } from "../scripts/publish";
+import type { ImportConnection } from "./publish";
 import type { Prisma } from "@prisma/client";
 export async function postgres() {
   const db = new PGlite({ extensions: { vector } });

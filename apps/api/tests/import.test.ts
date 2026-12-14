@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { postgres, connection } from "./postgres";
+import { postgres, connection } from "../scripts/postgres-local";
 import { readDataset } from "../scripts/dataset";
 import { publish } from "../scripts/publish";
 import { createApp } from "../src";
