@@ -1,9 +1,12 @@
 export function resolveServiceUrl(configured?: string, hostUri?: string) {
   if (!hostUri) return configured;
-  const api = new URL(configured || "http://localhost:8787");
-  if (["localhost", "127.0.0.1", "[::1]", "10.0.2.2"].includes(api.hostname))
-    api.hostname = new URL("http://" + hostUri).hostname;
-  return api.toString();
+  const api = configured || "http://localhost:8787";
+  const metroHost = /^(\[[^\]]+\]|[^:/]+)/.exec(hostUri)?.[1];
+  if (!metroHost) return api;
+  return api.replace(
+    /^(https?:\/\/)(localhost|127\.0\.0\.1|\[::1\]|10\.0\.2\.2)(?=[:/]|$)/i,
+    (_, scheme: string) => scheme + metroHost,
+  );
 }
 export type Params = Record<string, string | undefined>;
 export async function request<T>(
@@ -14,9 +17,11 @@ export async function request<T>(
   signal?: AbortSignal,
 ) {
   if (!base) throw Error("The catalogue address is missing.");
-  const url = new URL(base.replace(/\/$/, "") + path);
+  const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params))
-    if (value !== undefined) url.searchParams.set(key, value);
+    if (value !== undefined) query.set(key, value);
+  const search = query.toString();
+  const url = base.replace(/\/$/, "") + path + (search ? "?" + search : "");
   const controller = new AbortController();
   const abort = () => controller.abort();
   signal?.addEventListener("abort", abort);

@@ -4,10 +4,10 @@ import { durationLabel, request, resolveServiceUrl } from "../lib/request";
 afterEach(() => vi.unstubAllGlobals());
 it("preserves the Expo LAN host and a remote API override", () => {
   expect(resolveServiceUrl(undefined, "192.168.1.3:8081")).toBe(
-    "http://192.168.1.3:8787/",
+    "http://192.168.1.3:8787",
   );
   expect(resolveServiceUrl("https://api.example.org", "192.168.1.3:8081")).toBe(
-    "https://api.example.org/",
+    "https://api.example.org",
   );
 });
 it("encodes search filters and opaque cursors and accepts empty pages", async () => {
