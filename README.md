@@ -27,7 +27,7 @@ Copy-Item apps/mobile/.env.example apps/mobile/.env
 pnpm.cmd --filter @field/mobile start
 ```
 
-Set EXPO_PUBLIC_API_URL in apps/mobile/.env to the computer’s LAN HTTP address on port 8787 for a physical device, or http://10.0.2.2:8787 for Android Emulator. Allow local connections through Windows Firewall on the private network. Use an SDK 54 compatible Expo Go or development build. On Windows, press `a` with an Android emulator running. Native iOS Simulator builds require macOS and Xcode.
+In LAN development, Expo Go uses the Metro host and port 8787 when the API URL is unset or points to localhost. Connect the phone and computer to the same Wi-Fi. For a remote API, set EXPO_PUBLIC_API_URL to its HTTPS address. Allow local connections through Windows Firewall on the private network. Use an SDK 54 compatible Expo Go or development build. On Windows, press `a` with an Android emulator running. Native iOS Simulator builds require macOS and Xcode.
 
 The launch screen should report “Service connected”. Stop Wrangler, reopen the app, and check for “Service unreachable”. Restart Wrangler and tap “Retry connection”.
 
