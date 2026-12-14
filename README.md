@@ -8,6 +8,16 @@ flowchart LR
   API -->|Prisma Neon adapter| DB[(PostgreSQL + pgvector)]
 ```
 
+## Try it on your phone
+
+With dependencies installed and the publisher archive extracted at `data/hackertube-data`, run one command from the repository root:
+
+```powershell
+pnpm.cmd phone
+```
+
+On the same trusted Wi-Fi, open the printed address in an Expo Go client compatible with SDK 54. Keep the PC and command running. This development preview imports the real catalogue into temporary PGlite and serves it through the app’s Hono routes on port 8788. Metro serves the app on port 8082. The phone keeps its library across preview restarts. If the computer has several active adapters, set `$env:FIELDNOTES_LAN_HOST` to its Wi-Fi IPv4 address before starting. The preview works without Neon or Cloudflare credentials. For a fresh checkout, use the install commands below and the archive extraction steps under Data and operations.
+
 ## Run locally in PowerShell
 
 Use Node 22 LTS (22.19 or later) and pnpm 10.32.1. Run commands from the repository root. For a fresh checkout:
@@ -77,7 +87,7 @@ See the [dataset inspection and attribution](docs/DATASET.md), [architecture](do
 
 Checked 14 December 2026: Workers Free allows 100,000 requests/day and 10 ms CPU/request. Neon Free includes 100 CU-hours per project/month. Sustained cache misses, CPU overruns or database usage approaching these quotas are upgrade signals. DAU alone does not predict cost.
 
-The Phase 1 production dependency audit reports 25 high and 9 moderate advisories after compatible patches. See the phase plan for affected packages. Address these before release.
+Phase 5 resolved the earlier dependency findings. The final workspace audit reported zero known vulnerabilities. Re-run `pnpm.cmd audit` before publishing a new build. The pinned SDK 54 compatibility patches adapt query-string to its updated decoder and Metro to the updated image-size API.
 
 ## Catalogue API
 
@@ -141,3 +151,22 @@ The original feed score stays visible in video details. Home combines it with pr
 The device keeps up to 32 recent catalogue/detail query snapshots for seven days, with up to three pages per query and a per-entry size cap. Saved and liked video records persist separately. Offline reading includes text and metadata; thumbnail availability depends on the native image cache.
 
 The WebView hosts the official YouTube iframe. Its local HTML base URL and iframe origin identify the installed native app, including the Expo Go host when testing there. Playback controls, advertising and restrictions remain with YouTube. Fullscreen and referrer acceptance require real-device verification for each release build. [YouTube client identification requirements](https://developers.google.com/youtube/terms/required-minimum-functionality) · [YouTube iframe events and error codes](https://developers.google.com/youtube/iframe_api_reference)
+
+## Build a standalone release
+
+For use away from the preview computer, provision the Neon branch, apply the migration, import the export, set the Worker secret and deploy as described above. Check the deployed HTTPS feed URL before building. A populated response from /api/v1/feed?limit=1 verifies catalogue access in addition to Worker liveness.
+
+From apps/mobile, configure the EAS project for your Expo account. Supply the actual Worker URL for each environment you intend to build. The mobile client receives only this public URL.
+
+```powershell
+Set-Location apps/mobile
+npx.cmd eas-cli@latest login
+npx.cmd eas-cli@latest init
+$api = Read-Host 'Deployed HTTPS API origin'
+npx.cmd eas-cli@latest env:create --environment preview --name EXPO_PUBLIC_API_URL --value $api --visibility plaintext
+npx.cmd eas-cli@latest build --platform android --profile preview
+```
+
+The preview profile creates an internally installable APK. For store distribution, repeat the environment setup with `--environment production` and use `build --platform android --profile production` for an Android App Bundle or `build --platform ios --profile production` for iOS. Configure signing and store access under your own accounts. Details are in the [Expo APK guide](https://docs.expo.dev/build-reference/apk/) and [EAS environment guide](https://docs.expo.dev/eas/environment-variables/usage/).
+
+Before public distribution, verify embedded playback, fullscreen, route blur, backgrounding and external fallback on signed Android and iOS builds. Use the app’s Preferences → About, privacy and licences screen to review the shipped disclosures.

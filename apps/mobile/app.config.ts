@@ -1,6 +1,19 @@
 import type { ExpoConfig } from "expo/config";
 import brand from "../../packages/shared/constants/brand.json";
 
+if (["preview", "production"].includes(process.env.EAS_BUILD_PROFILE ?? "")) {
+  const endpoint = process.env.EXPO_PUBLIC_API_URL;
+  if (
+    !endpoint ||
+    !URL.canParse(endpoint) ||
+    new URL(endpoint).protocol !== "https:"
+  ) {
+    throw new Error(
+      "Set EXPO_PUBLIC_API_URL to the deployed HTTPS Worker URL in the selected EAS environment.",
+    );
+  }
+}
+
 const config: ExpoConfig = {
   name: brand.name,
   slug: "fieldnotes-mobile",

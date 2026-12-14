@@ -95,7 +95,9 @@ export async function videos(
       )}`
     : Prisma.empty;
   const order =
-    mode === "discover" ? sql`random()` : sql`${rank} DESC NULLS LAST,v.id ASC`;
+    mode === "discover"
+      ? sql`random()`
+      : sql`${rank} DESC ${published ? sql`NULLS LAST` : Prisma.empty},v.id ASC`;
   const rankValue = published
     ? sql`to_char(${rank},'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
     : sql`(${rank})::float8`;

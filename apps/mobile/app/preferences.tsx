@@ -52,6 +52,10 @@ export default function Preferences() {
               ))}
             </Chips>
             <View style={{ padding: 20, gap: 8 }}>
+              <Action
+                label="About, privacy and licences"
+                onPress={() => router.push("/about")}
+              />
               <Copy title>Preferred topics</Copy>
               <Copy muted>
                 Home gives these topics extra weight. Preferences and viewing

@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { router } from "expo-router";
 import { videoPage, type VideoPreview } from "@field/shared";
-import { useState, type ReactElement } from "react";
+import { useMemo, useState, type ReactElement } from "react";
 import { usePages } from "../lib/catalogue";
 import { durationLabel, type Params } from "../lib/request";
 import { Action, Copy, Notice, usePalette } from "./ui";
@@ -131,12 +131,16 @@ export function Videos({
 }) {
   const q = usePages(path, params, videoPage, enabled);
   const p = usePalette();
-  const rows = Array.from(
-    new Map(
-      q.data?.pages
-        .flatMap((page) => (rank ? rank(page.data) : page.data))
-        .map((v) => [v.id, v]),
-    ).values(),
+  const rows = useMemo(
+    () =>
+      Array.from(
+        new Map(
+          q.data?.pages
+            .flatMap((page) => (rank ? rank(page.data) : page.data))
+            .map((v) => [v.id, v]),
+        ).values(),
+      ),
+    [q.data, rank],
   );
   const more = () => {
     if (q.hasNextPage && !q.isFetching) void q.fetchNextPage();

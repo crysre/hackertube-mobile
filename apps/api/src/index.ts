@@ -14,12 +14,15 @@ export function createApp(open: (env: Bindings) => Reader) {
     console.info(
       JSON.stringify({
         method: c.req.method,
-        path: c.req.path,
+        route: c.req.routePath,
         status: c.res.status,
         ms: Date.now() - start,
       }),
     );
   });
+  app.use("/health", (c, next) =>
+    c.env?.PUBLIC_LIMIT ? publicAccess(c, next) : next(),
+  );
   app.get("/health", (c) =>
     c.json({ status: "ok", version: 1 } satisfies Health),
   );

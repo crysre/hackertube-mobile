@@ -12,4 +12,16 @@ describe("Worker", () => {
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: { code: "NOT_FOUND" } });
   });
+  it("honours the edge limit on health checks without a database connection", async () => {
+    const res = await app.request(
+      "/health",
+      {},
+      {
+        DATABASE_URL: "unused",
+        PUBLIC_LIMIT: { limit: async () => ({ success: false }) },
+      },
+    );
+    expect(res.status).toBe(429);
+    expect(res.headers.get("Retry-After")).toBe("60");
+  });
 });
