@@ -99,10 +99,14 @@ export async function videos(
   const rankValue = published
     ? sql`to_char(${rank},'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
     : sql`(${rank})::float8`;
+  const feedTopics =
+    mode === "feed"
+      ? sql`, ARRAY(SELECT t."topicName" FROM "VideoTopic" t WHERE t."videoId"=v.id ORDER BY t."topicName") AS topics`
+      : Prisma.empty;
   const rows = await db.query<
     Preview & { position: number | string | Date | null }
   >(
-    sql`SELECT ${preview},${rankValue} AS position FROM "Video" v ${source} ${where} ORDER BY ${order} LIMIT ${mode === "discover" ? 1 : p.limit + 1}`,
+    sql`SELECT ${preview}${feedTopics},${rankValue} AS position FROM "Video" v ${source} ${where} ORDER BY ${order} LIMIT ${mode === "discover" ? 1 : p.limit + 1}`,
   );
   const result = page(rows, (r) => ({
     id: r.id,

@@ -3,13 +3,16 @@ import { taxonomyPage, appName } from "@field/shared";
 import { usePages } from "../../lib/catalogue";
 import { Action, Chips, Heading, Screen, Notice } from "../../components/ui";
 import { Videos } from "../../components/videos";
+import { useRanking } from "../../features/useRanking";
 export default function Home() {
+  const rank = useRanking();
   const [category, setCategory] = useState<string>();
   const filters = usePages("/categories", {}, taxonomyPage);
   return (
     <Screen>
       <Heading>{appName}</Heading>
       <Videos
+        rank={rank}
         path="/feed"
         params={{ category }}
         empty="No recommendations in this category yet."

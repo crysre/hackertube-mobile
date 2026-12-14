@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { router } from "expo-router";
 import { FlatList, View, Alert } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { Screen, Heading, Notice, Action, Chips } from "../../components/ui";
@@ -18,6 +19,7 @@ export default function Library() {
   return (
     <Screen>
       <Heading>Library</Heading>
+      <Action label="Preferences" onPress={() => router.push("/preferences")} />
       <FlatList
         data={rows.slice(0, limit)}
         keyExtractor={(v) => v.id}

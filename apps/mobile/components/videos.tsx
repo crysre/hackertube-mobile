@@ -12,6 +12,7 @@ import { useState, type ReactElement } from "react";
 import { usePages } from "../lib/catalogue";
 import { durationLabel, type Params } from "../lib/request";
 import { Action, Copy, Notice, usePalette } from "./ui";
+import type { RankedVideo } from "../features/ranking";
 export function Thumbnail({ video }: { video: VideoPreview }) {
   const p = usePalette();
   const [failed, setFailed] = useState<string | null>(null);
@@ -56,7 +57,7 @@ export function Thumbnail({ video }: { video: VideoPreview }) {
     </View>
   );
 }
-export function VideoCard({ video }: { video: VideoPreview }) {
+export function VideoCard({ video }: { video: RankedVideo }) {
   const p = usePalette();
   return (
     <Pressable
@@ -89,6 +90,7 @@ export function VideoCard({ video }: { video: VideoPreview }) {
           .filter(Boolean)
           .join("  ·  ")}
       </Copy>
+      {video.reason && <Copy muted>{video.reason}</Copy>}
     </Pressable>
   );
 }
@@ -118,18 +120,22 @@ export function Videos({
   header,
   empty = "No videos match these filters.",
   enabled = true,
+  rank,
 }: {
   path: string;
   params?: Params;
   header?: ReactElement;
   empty?: string;
   enabled?: boolean;
+  rank?: (page: VideoPreview[]) => RankedVideo[];
 }) {
   const q = usePages(path, params, videoPage, enabled);
   const p = usePalette();
   const rows = Array.from(
     new Map(
-      q.data?.pages.flatMap((page) => page.data).map((v) => [v.id, v]),
+      q.data?.pages
+        .flatMap((page) => (rank ? rank(page.data) : page.data))
+        .map((v) => [v.id, v]),
     ).values(),
   );
   const more = () => {
