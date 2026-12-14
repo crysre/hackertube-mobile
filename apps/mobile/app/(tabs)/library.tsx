@@ -1,21 +1,120 @@
-import { appName } from "@field/shared";
-import { Screen, Heading, Notice } from "../../components/ui";
+import { useState, useMemo } from "react";
+import { FlatList, View, Alert } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
+import { Screen, Heading, Notice, Action, Chips } from "../../components/ui";
+import { VideoCard } from "../../components/videos";
+import { library, useLibraryRevision, changeLocal } from "../../stores/library";
+import type { Shelf } from "../../lib/localRepository";
 import { useServiceHealth } from "../../hooks/useServiceHealth";
 export default function Library() {
-  const health = useServiceHealth();
+  const [kind, setKind] = useState<Shelf>("saved"),
+    [limit, setLimit] = useState(30);
+  const rev = useLibraryRevision(),
+    client = useQueryClient(),
+    health = useServiceHealth();
+  const rows = useMemo(() => {
+    return library().list(kind, limit + 1);
+  }, [kind, limit, rev]);
   return (
     <Screen>
       <Heading>Library</Heading>
-      <Notice message="Saved videos and watch history will be available in the next phase." />
-      <Notice
-        message={
-          health.isPending
-            ? "Checking catalogue connection…"
-            : health.isSuccess
-              ? appName + " service connected"
-              : "Service unreachable"
+      <FlatList
+        data={rows.slice(0, limit)}
+        keyExtractor={(v) => v.id}
+        renderItem={({ item }) => <VideoCard video={item} />}
+        ListHeaderComponent={
+          <Chips>
+            {(["saved", "liked", "history"] as const).map((k) => (
+              <Action
+                key={k}
+                label={
+                  {
+                    saved: "Saved",
+                    liked: "Liked",
+                    history: "Recently watched",
+                  }[k]
+                }
+                selected={kind === k}
+                onPress={() => {
+                  setKind(k);
+                  setLimit(30);
+                }}
+              />
+            ))}
+          </Chips>
         }
-        retry={health.isError ? () => void health.refetch() : undefined}
+        ListEmptyComponent={
+          <Notice
+            message={
+              {
+                saved: "Videos you save appear here.",
+                liked: "Videos you like appear here.",
+                history: "Start playing a video to add it to your history.",
+              }[kind]
+            }
+          />
+        }
+        ListFooterComponent={
+          <View style={{ padding: 20, gap: 12 }}>
+            {rows.length > limit && (
+              <Action label="Load more" onPress={() => setLimit(limit + 30)} />
+            )}
+            {kind === "history" && rows.length > 0 && (
+              <Action
+                label="Clear watch history"
+                onPress={() =>
+                  Alert.alert(
+                    "Clear watch history?",
+                    "This removes viewing history from this device.",
+                    [
+                      { text: "Cancel", style: "cancel" },
+                      {
+                        text: "Clear",
+                        style: "destructive",
+                        onPress: () => changeLocal((s) => s.clearHistory()),
+                      },
+                    ],
+                  )
+                }
+              />
+            )}
+            <Action
+              label="Clear catalogue cache"
+              onPress={() =>
+                Alert.alert(
+                  "Clear cached catalogue?",
+                  "Saved and liked videos stay in your library.",
+                  [
+                    { text: "Cancel", style: "cancel" },
+                    {
+                      text: "Clear",
+                      onPress: async () => {
+                        await client.cancelQueries();
+                        library().clearCache();
+                        client.removeQueries({
+                          predicate: (q) =>
+                            ["detail", "catalogue"].includes(
+                              String(q.queryKey[0]),
+                            ),
+                        });
+                      },
+                    },
+                  ],
+                )
+              }
+            />
+            <Notice
+              message={
+                health.isSuccess
+                  ? "Service connected"
+                  : health.isPending
+                    ? "Checking connection…"
+                    : "Service unreachable"
+              }
+              retry={health.isError ? () => void health.refetch() : undefined}
+            />
+          </View>
+        }
       />
     </Screen>
   );

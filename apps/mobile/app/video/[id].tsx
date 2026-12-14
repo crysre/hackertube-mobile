@@ -5,6 +5,7 @@ import { youtubeId, videoDetail, mentionPage } from "@field/shared";
 import { Screen, Action, Notice, Copy, usePalette } from "../../components/ui";
 import { Thumbnail, Videos } from "../../components/videos";
 import { api, usePages } from "../../lib/catalogue";
+import { library, useLibraryRevision, changeLocal } from "../../stores/library";
 async function open(url: string) {
   try {
     await Linking.openURL(url);
@@ -15,10 +16,13 @@ async function open(url: string) {
 export default function Detail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const valid = youtubeId.safeParse(id).success;
+  useLibraryRevision();
   const path = "/videos/" + encodeURIComponent(id ?? "");
   const query = useQuery({
     queryKey: ["detail", id],
     enabled: valid,
+    initialData: () => (valid ? library().detail(id) : undefined),
+    initialDataUpdatedAt: 0,
     queryFn: ({ signal }) => api("/api/v1" + path, {}, videoDetail, signal),
     retry: 1,
   });
@@ -69,6 +73,38 @@ export default function Detail() {
               {v.title}
             </Copy>
             {v.channelName && <Copy muted>{v.channelName}</Copy>}
+            <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+              {(["saved", "liked"] as const).map((kind) => {
+                const active = library().contains(kind, id);
+                return (
+                  <Action
+                    key={kind}
+                    selected={active}
+                    label={
+                      kind === "saved"
+                        ? active
+                          ? "Saved"
+                          : "Save"
+                        : active
+                          ? "Liked"
+                          : "Like"
+                    }
+                    onPress={() => {
+                      try {
+                        changeLocal((s) =>
+                          s.set(kind, v, !s.contains(kind, id)),
+                        );
+                      } catch {
+                        Alert.alert(
+                          "Could not update the library",
+                          "Check available device storage and try again.",
+                        );
+                      }
+                    }}
+                  />
+                );
+              })}
+            </View>
             {v.availability !== "unknown" && v.availability !== "available" && (
               <Copy muted>
                 Playback status: {v.availability.replaceAll("_", " ")}.

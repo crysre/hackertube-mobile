@@ -4,6 +4,11 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { Videos } from "../components/videos";
 import Detail from "../app/video/[id]";
 const state = vi.hoisted(() => ({ page: {}, detail: {}, id: "abcdefghijk" }));
+vi.mock("../stores/library", () => ({
+  useLibraryRevision: () => 0,
+  library: () => ({ contains: () => false, detail: () => undefined }),
+  changeLocal: vi.fn(),
+}));
 vi.mock("expo-router", () => ({
   router: {},
   useLocalSearchParams: () => ({ id: state.id }),
