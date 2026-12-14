@@ -4,7 +4,7 @@ Expo Router renders native screens. TanStack Query owns remote state. Later phas
 
 The mobile client calls a Hono Worker over HTTPS. The Worker uses Prisma's JavaScript query engine and Neon adapter for database access. Prisma migrations run from an operator workstation. The health endpoint checks Worker liveness without waking PostgreSQL.
 
-PostgreSQL owns the catalogue. Preserve original scores and source IDs, index common sort orders, generate a full-text search column and store existing vectors with pgvector. Keep unknown enrichment fields nullable. Dataset releases are identified by archive digest.
+PostgreSQL owns the catalogue. Preserve original scores and source IDs, index common sort orders, generate a full-text search column and store existing vectors with pgvector. Keep unknown enrichment fields nullable. Dataset releases are identified by a digest of the extracted publisher files.
 
 Sources: [publisher](https://hackertube.org/about), [Expo SDK](https://docs.expo.dev/versions/latest/), [NativeWind installation](https://www.nativewind.dev/docs/getting-started/installation), [Prisma Neon adapter](https://www.prisma.io/docs/orm/v6/overview/databases/neon).
 

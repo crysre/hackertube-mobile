@@ -16,6 +16,14 @@ Local workerd returned HTTP 200 for /health. Wrangler packaged the Worker withou
 
 Dependency audit after compatible patch updates reported 25 high and 9 moderate findings. Remaining advisories involve deepmerge-ts, decode-uri-component, image-size, minimatch, glob and tar. Review the SDK and CLI dependency chains before distribution. Cross-major transitive overrides need independent compatibility testing.
 
-Phase 2 requires explicit approval.
+Phase 1 approved. The Expo Go LAN connectivity correction was committed separately.
 
 Final gate: all three workspaces passed strict TypeScript checks, ESLint passed, all 11 Vitest tests passed, and Expo's native dependency check passed.
+
+## Phase 2 verification
+
+Implemented the snapshot importer and all eleven catalogue endpoints. The Worker uses bounded, parameterised PostgreSQL queries, filter-scoped keyset pagination, request-scoped Neon clients, a Cloudflare rate limit and an edge cache for deterministic public reads. Recommendation feeds use the original score and require a positive recommender count. Related results preserve source graph weights.
+
+All 37 tests passed with the official export enabled, including 6,454 videos, 39,834 mention pairs and 6,454 vectors imported into disposable PGlite with pgvector. The suite verified duplicate handling, rollback, replacement, repeated imports, full-text search, cache hits, rate limits, input failures, cursor ties and null publication dates. The full-export API check compared results with source scores, explanations and comment URLs. ESLint and strict TypeScript checks passed across the workspace.
+
+Wrangler dry-run packaged the Worker and recognised the rate-limit binding. Local workerd returned 200 for health and 400 for invalid catalogue requests. Live Neon connectivity, production edge cache behaviour and deployed latency remain unverified. Mobile catalogue navigation awaits Phase 3 approval.

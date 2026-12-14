@@ -18,3 +18,11 @@ Credit HackerTube and open-index/hacker-news. The database is released under ODC
 [Publisher and download](https://hackertube.org/about) · [Source HN archive](https://huggingface.co/datasets/open-index/hacker-news) · [Licence](https://opendatacommons.org/licenses/by/1-0/).
 
 Verified archive SHA-256: c61bd220d1f3899152f63e6b159eece612f4da49727cc9e970bebba70279892e. All 6,454 video IDs are distinct. Pull quotes are missing on 940 videos. The NumPy header specifies 6,454 rows of 384 little-endian float16 values.
+
+## Publishing a release
+
+The importer expects the extracted publisher directory. It fingerprints all seven named files in a fixed order, including filenames, lengths and bytes. This content digest survives ZIP recompression. The SHA-256 of the compressed archive above is an independent verification value.
+
+Validation checks row types, natural keys, source links, taxonomy membership, graph references and the float16 matrix layout. The import command reports duplicate source rows, invalid records and per-table batch counts. Conflicting duplicate records and invalid references abort publication. The original release validates with zero invalid or duplicate video, mention and related-source records.
+
+On publication the importer takes a database lock, checks the active digest and writes batches of 200 inside one transaction. A changed export replaces the previous catalogue snapshot, including removal of videos and associations absent from the new release. Existing videos retain their enrichment columns. An identical snapshot skips publication. Failed writes roll back automatically. Keep a Neon branch or database backup when a previous catalogue must remain available; version records track provenance, not historical rows.

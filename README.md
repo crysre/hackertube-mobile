@@ -1,6 +1,6 @@
 # Fieldnotes
 
-An unofficial native mobile reader for community-recommended YouTube videos. Phase 1 provides a runnable service connection screen, a Worker liveness endpoint and the PostgreSQL catalogue schema.
+An unofficial native mobile reader for community-recommended YouTube videos. The native app currently checks service connectivity. The Worker serves the catalogue, full-text search, discussion evidence and related videos from PostgreSQL.
 
 ```mermaid
 flowchart LR
@@ -40,7 +40,7 @@ pnpm.cmd --filter @field/api exec prisma migrate deploy
 pnpm.cmd --filter @field/api exec prisma migrate status
 ```
 
-For local Worker database bindings, copy apps/api/.env to apps/api/.dev.vars. Use Wrangler secrets for deployed workers. Keep database URLs out of EXPO_PUBLIC_* variables. Catalogue routes and ingestion are scheduled for Phase 2.
+For local Worker database bindings, copy apps/api/.env to apps/api/.dev.vars. Use Wrangler secrets for deployed workers. Keep database URLs out of EXPO_PUBLIC_* variables. Restart Wrangler after changing local bindings.
 
 ## Verification and builds
 
@@ -59,19 +59,61 @@ For a local Android debug build, install Android Studio, Android SDK and JDK 17,
 
 ## Data and operations
 
-Inspect the original archive locally with these commands. Phase 1 ships the schema only.
+Download and inspect the original archive. Run validation without credentials, then publish to your configured Neon development branch after applying the migration.
 
 ```powershell
 New-Item -ItemType Directory -Force data
 Invoke-WebRequest https://hackertube.org/download/hackertube-data.zip -OutFile data/export.zip
 Expand-Archive data/export.zip -DestinationPath data
 Get-Content data/hackertube-data/DATA.md
+$dataset = (Resolve-Path data/hackertube-data).Path
+pnpm.cmd --filter @field/api import:dataset $dataset --validate
+pnpm.cmd --filter @field/api import:dataset $dataset
 ```
 
 The architecture uses one Worker and one database. Track request volume, Worker CPU, database compute hours, storage and transfer as traffic grows. Consult current [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [Neon plans](https://neon.com/pricing) before deployment. There is no paid AI dependency.
 
-See the [dataset inspection and attribution](docs/DATASET.md), [architecture](docs/ARCHITECTURE.md) and [phase plan](docs/IMPLEMENTATION_PLAN.md). No user account is required. Feed, search, library, personalised ranking and YouTube playback belong to subsequent phases.
+See the [dataset inspection and attribution](docs/DATASET.md), [architecture](docs/ARCHITECTURE.md) and [phase plan](docs/IMPLEMENTATION_PLAN.md). No user account is required. Native browsing and search screens are scheduled for Phase 3. The local library, personalisation and playback follow in Phase 4.
 
 Checked 14 December 2026: Workers Free allows 100,000 requests/day and 10 ms CPU/request. Neon Free includes 100 CU-hours per project/month. Sustained cache misses, CPU overruns or database usage approaching these quotas are upgrade signals. DAU alone does not predict cost.
 
 The Phase 1 production dependency audit reports 25 high and 9 moderate advisories after compatible patches. See the phase plan for affected packages. Address these before release.
+
+## Catalogue API
+
+All catalogue routes start with `/api/v1`. List responses contain `data` and `nextCursor`. Pass the opaque cursor back with the same route and filters. A null cursor marks the last page. Page size defaults to 20 and accepts integers from 1 to 50. Cursors follow a live catalogue and an import between requests can change ordering.
+
+| GET route                                     | Contents                                                                                  |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| /feed                                         | Videos with at least one recommender, highest original score first                        |
+| /videos                                       | All catalogue videos, including those discussed without recommendations                   |
+| /videos/:id                                   | Video metadata, original explanation, statistics, topics and categories under data        |
+| /videos/:id/related                           | Co-recommended videos, ranked by shared recommender count                                 |
+| /videos/:id/mentions                          | Labelled comments and original Hacker News links, highest comment ID first                |
+| /categories and /topics                       | Taxonomy pages. A topic ID is its exact name                                              |
+| /categories/:id/videos and /topics/:id/videos | Videos within a category or topic. URL-encode IDs                                         |
+| /search?q=...                                 | English PostgreSQL full-text search across title, topic and summary, ranked by text match |
+| /discover                                     | A random eligible video in a list of zero or one items                                    |
+
+Video lists accept `category`, `topic`, `minDuration` and `maxDuration` in seconds. Add `q` for up to 128 characters of search text. Choose `sort=score` or `sort=published` for descending order with video ID as the tie-breaker. Missing publication dates sort last. Duration filters exclude videos with unknown durations, which includes the original unenriched release. Related and mention endpoints accept pagination only. Discover accepts filters and omits sorting and pagination.
+
+Example requests after starting the Worker with a populated Neon branch:
+
+```powershell
+$base = 'http://localhost:8787/api/v1'
+$page = Invoke-RestMethod "$base/feed?limit=3"
+$page.data | Select-Object title,score,recommendationCount
+Invoke-RestMethod "$base/feed?limit=3&cursor=$($page.nextCursor)"
+Invoke-RestMethod "$base/search?q=linear%20algebra"
+Invoke-RestMethod "$base/videos/$($page.data[0].id)/mentions"
+```
+
+Invalid input returns 400, missing resources return 404, and rate-limited requests return 429 with Retry-After. Database failures return a generic 500. The Cloudflare binding allows 120 catalogue requests per minute per client IP at each edge location. Choose an unused rate limiter namespace for your account. Public catalogue pages cache for up to five minutes at the edge and one minute on clients. Keyword search and random discovery use no-store. Health checks do not open database connections. [Cloudflare rate limiting](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/)
+
+To exercise the entire original release without Neon credentials, set the following variable after extracting the archive. The integration suite creates a disposable PostgreSQL-compatible PGlite database with pgvector, applies the migration, imports the catalogue and queries the API.
+
+```powershell
+$env:FIELDNOTES_TEST_DATA = (Resolve-Path data/hackertube-data).Path
+pnpm.cmd test
+Remove-Item Env:FIELDNOTES_TEST_DATA
+```
