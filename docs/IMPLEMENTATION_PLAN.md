@@ -37,3 +37,13 @@ Phase 3 includes an external YouTube link. The Library tab exposes service statu
 Verification covered the full publisher export integration suite, mobile transport tests and rendered screen states with mocked native primitives. An attached Android phone opened the Fieldnotes splash screen in Expo Go. The USB connection ended before the catalogue walkthrough could be verified. iOS verification was limited to bundle export.
 
 Final gate: 44 tests passed (37 API and 7 mobile). Workspace lint, strict TypeScript checks, Expo dependency validation and both Android and iOS bundle exports passed.
+
+## Phase 4 verification
+
+Three milestones implemented local library and bounded catalogue caching, explainable on-device ranking, and the official embedded player. Expo SQLite stores saved and liked items, last-played history, preferred topics and theme. Home retains the original source score while ranking each candidate page locally. The WebView uses the installed application ID for the HTML base URL and iframe origin, and records confirmed play events.
+
+The test suite covers independent library mutations, history ordering and clearing, offline rehydration, ranking signals and diversity, native player component lifecycle with a mocked WebView, error codes and referrer construction. The full-export backend integration remains part of the phase gate. No Android device was attached for Phase 4 playback testing. Live player identity acceptance, fullscreen, audio and platform-specific restrictions require manual checks on Android and iOS.
+
+Phase 5 requires explicit approval.
+
+Final gate: 58 tests passed (37 backend and 21 mobile), including the full original export. Workspace lint, strict TypeScript checks, Expo native dependency validation and both platform bundle exports passed.

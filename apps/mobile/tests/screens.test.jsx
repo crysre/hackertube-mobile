@@ -4,6 +4,9 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { Videos } from "../components/videos";
 import Detail from "../app/video/[id]";
 const state = vi.hoisted(() => ({ page: {}, detail: {}, id: "abcdefghijk" }));
+vi.mock("../components/player", () => ({
+  Player: () => <div>YouTube player</div>,
+}));
 vi.mock("../stores/library", () => ({
   useLibraryRevision: () => 0,
   library: () => ({ contains: () => false, detail: () => undefined }),

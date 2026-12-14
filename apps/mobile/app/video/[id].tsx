@@ -3,7 +3,8 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
 import { youtubeId, videoDetail, mentionPage } from "@field/shared";
 import { Screen, Action, Notice, Copy, usePalette } from "../../components/ui";
-import { Thumbnail, Videos } from "../../components/videos";
+import { Videos } from "../../components/videos";
+import { Player } from "../../components/player";
 import { api, usePages } from "../../lib/catalogue";
 import { library, useLibraryRevision, changeLocal } from "../../stores/library";
 async function open(url: string) {
@@ -68,7 +69,7 @@ export default function Detail() {
         empty="No related videos in this export."
         header={
           <View style={{ gap: 16, padding: 20 }}>
-            <Thumbnail video={v} />
+            <Player key={v.id} video={v} />
             <Copy title large>
               {v.title}
             </Copy>

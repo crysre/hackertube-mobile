@@ -73,7 +73,7 @@ pnpm.cmd --filter @field/api import:dataset $dataset
 
 The architecture uses one Worker and one database. Track request volume, Worker CPU, database compute hours, storage and transfer as traffic grows. Consult current [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [Neon plans](https://neon.com/pricing) before deployment. There is no paid AI dependency.
 
-See the [dataset inspection and attribution](docs/DATASET.md), [architecture](docs/ARCHITECTURE.md) and [phase plan](docs/IMPLEMENTATION_PLAN.md). No user account is required. Home, Explore, Search and video details are available. The local library, personalisation and playback follow in Phase 4.
+See the [dataset inspection and attribution](docs/DATASET.md), [architecture](docs/ARCHITECTURE.md) and [phase plan](docs/IMPLEMENTATION_PLAN.md). No user account is required. Home, Explore, Search and video details are available. Library, personalised Home ordering and the embedded YouTube player are available.
 
 Checked 14 December 2026: Workers Free allows 100,000 requests/day and 10 ms CPU/request. Neon Free includes 100 CU-hours per project/month. Sustained cache misses, CPU overruns or database usage approaching these quotas are upgrade signals. DAU alone does not predict cost.
 
@@ -126,4 +126,18 @@ Start the populated API and Expo development server using the PowerShell instruc
 2. In Explore, open a collection, a category and a topic. Tap **Surprise me** to open a randomly selected video.
 3. Search for **linear algebra**, submit the query with the keyboard, and change the sort and duration filters. The unenriched export has unknown durations, so bounded duration searches can return an empty list. Clear the input to see recent submitted searches. These eight most recent terms stay on the device.
 4. Open a video. Check its source score and explanation, expand the HN discussion and open a related video. **Share** opens the system share sheet. **Open in YouTube** delegates playback to the external app or browser.
-5. Stop the API and refresh a loaded list. Previously loaded cards should remain visible with a retry action. Restart the service and retry. Cold offline catalogue access, saved and liked videos, history and embedded playback are scheduled for Phase 4.
+5. Stop the API and refresh a loaded list. Previously loaded cards should remain visible with a retry action. Restart the service and retry.
+
+## Test the local library and player
+
+1. Open an available video and tap **Save** and **Like**. Reopen Library after restarting the app. Check both shelves and remove one selection independently.
+2. In Library → Preferences, choose topics and a theme. Open Home and look for topic explanations on matching recommendations. New users see the publisher’s score order. Home reorders within each server page, so scrolling continues from the original cursor.
+3. In video details tap **Load YouTube player**, then tap the official play control. Try fullscreen, navigate back and background the app. Open Library → Recently watched. Opening details, loading the iframe and following the external YouTube link do not count as confirmed playback.
+4. Try a restricted video and use **Open in YouTube**. The player requires internet. Availability, account restrictions and embedding permissions are controlled by YouTube.
+5. Load a feed and a detail page, stop the API, then restart the mobile app while keeping Metro reachable for Expo Go. Previously loaded catalogue pages should appear. A native build with its bundle installed can be tested in airplane mode. Clear catalogue cache and watch history independently from Library.
+
+The original feed score stays visible in video details. Home combines it with preferred topics, the latest 100 entries per library shelf, previously loaded related-video associations, viewing history and channel/topic diversity. These signals stay in local SQLite or the device query cache. Ranking weights are in apps/mobile/features/ranking.ts.
+
+The device keeps up to 32 recent catalogue/detail query snapshots for seven days, with up to three pages per query and a per-entry size cap. Saved and liked video records persist separately. Offline reading includes text and metadata; thumbnail availability depends on the native image cache.
+
+The WebView hosts the official YouTube iframe. Its local HTML base URL and iframe origin identify the installed native app, including the Expo Go host when testing there. Playback controls, advertising and restrictions remain with YouTube. Fullscreen and referrer acceptance require real-device verification for each release build. [YouTube client identification requirements](https://developers.google.com/youtube/terms/required-minimum-functionality) · [YouTube iframe events and error codes](https://developers.google.com/youtube/iframe_api_reference)
