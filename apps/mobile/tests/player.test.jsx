@@ -119,6 +119,7 @@ it.each([
 it("requests playback on card entry and handles a blocked start without recording history", async () => {
   await render(video, true);
   const player = root.root.findByType("webview");
+  expect(player.props.containerStyle).toMatchObject({ flex: 0, height: 200 });
   expect(player.props.mediaPlaybackRequiresUserAction).toBe(false);
   expect(player.props.source.html).toContain("playVideo()");
   await act(() =>

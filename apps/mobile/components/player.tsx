@@ -79,7 +79,7 @@ export function Player({
   }
   return (
     <View
-      style={{ gap: 10 }}
+      style={{ gap: 10, flexShrink: 0 }}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
     >
       {mounted && source ? (
@@ -87,7 +87,8 @@ export function Player({
           key={session}
           source={source}
           accessibilityLabel="YouTube video player"
-          style={{
+          containerStyle={{
+            flex: 0,
             height: Math.max(200, (width * 9) / 16),
             backgroundColor: "black",
           }}
