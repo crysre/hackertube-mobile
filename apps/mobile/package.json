@@ -4,7 +4,8 @@
   "version": "0.1.0",
   "scripts": {
     "start": "expo start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests"
   },
   "dependencies": {
     "expo": "~54.0.33",
@@ -26,7 +27,8 @@
   "devDependencies": {
     "tailwindcss": "^3.4.17",
     "@types/react": "~19.1.10",
-    "babel-preset-expo": "~54.0.10"
+    "babel-preset-expo": "~54.0.10",
+    "vitest": "^4"
   },
   "main": "expo-router/entry"
 }
