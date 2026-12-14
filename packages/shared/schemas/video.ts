@@ -10,6 +10,7 @@ export const videoPreview = z.object({
   durationSeconds: z.number().int().nonnegative().nullable(),
   recommendationCount: z.number().int().nonnegative(),
   score: z.number(),
+  availability: z.string().optional(),
   primaryTopic: z.string().nullable().optional(),
   topics: z.array(z.string()).optional(),
 });

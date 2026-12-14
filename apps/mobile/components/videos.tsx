@@ -6,6 +6,7 @@ import {
   View,
   RefreshControl,
 } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { videoPage, type VideoPreview } from "@field/shared";
 import { useMemo, useState, type ReactElement } from "react";
@@ -59,6 +60,7 @@ export function Thumbnail({ video }: { video: VideoPreview }) {
 }
 export function VideoCard({ video }: { video: RankedVideo }) {
   const p = usePalette();
+  const client = useQueryClient();
   return (
     <Pressable
       accessibilityRole="button"
@@ -69,9 +71,13 @@ export function VideoCard({ video }: { video: RankedVideo }) {
       ]
         .filter(Boolean)
         .join(", ")}
-      onPress={() =>
-        router.push({ pathname: "/video/[id]", params: { id: video.id } })
-      }
+      onPress={() => {
+        client.setQueryData(["selected-video"], video);
+        router.push({
+          pathname: "/video/[id]",
+          params: { id: video.id, play: "1" },
+        });
+      }}
       style={({ pressed }) => ({
         gap: 8,
         marginHorizontal: 20,
@@ -154,7 +160,9 @@ export function Videos({
       ListHeaderComponent={header}
       ListEmptyComponent={
         !enabled ? (
-          <Notice message={empty} />
+          empty ? (
+            <Notice message={empty} />
+          ) : null
         ) : q.isPending ? (
           <Skeleton />
         ) : q.isError ? (

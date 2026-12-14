@@ -49,9 +49,9 @@ afterEach(async () => {
   root = null;
   state.save.mockClear();
 });
-async function render(v = video) {
+async function render(v = video, startOnOpen = false) {
   await act(() => {
-    root = create(<Player video={v} />);
+    root = create(<Player video={v} startOnOpen={startOnOpen} />);
   });
   await act(() =>
     root.root
@@ -115,4 +115,20 @@ it.each([
       video.id,
     ).message,
   ).toContain(word);
+});
+it("requests playback on card entry and handles a blocked start without recording history", async () => {
+  await render(video, true);
+  const player = root.root.findByType("webview");
+  expect(player.props.mediaPlaybackRequiresUserAction).toBe(false);
+  expect(player.props.source.html).toContain("playVideo()");
+  await act(() =>
+    player.props.onMessage({
+      nativeEvent: {
+        url: player.props.source.baseUrl,
+        data: JSON.stringify({ id: video.id, event: "blocked" }),
+      },
+    }),
+  );
+  expect(root.root.findByType("span").props.children).toContain("Tap Play");
+  expect(state.save).not.toHaveBeenCalled();
 });

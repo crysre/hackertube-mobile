@@ -1,7 +1,13 @@
+import { useState } from "react";
 import { View, Linking, Share, Alert } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
-import { youtubeId, videoDetail, mentionPage } from "@field/shared";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  youtubeId,
+  videoDetail,
+  mentionPage,
+  type VideoPreview,
+} from "@field/shared";
 import { Screen, Action, Notice, Copy, usePalette } from "../../components/ui";
 import { Videos } from "../../components/videos";
 import { Player } from "../../components/player";
@@ -15,7 +21,10 @@ async function open(url: string) {
   }
 }
 export default function Detail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, play } = useLocalSearchParams<{ id: string; play?: string }>();
+  const client = useQueryClient();
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const expanded = expandedId === id;
   const valid = youtubeId.safeParse(id).success;
   useLibraryRevision();
   const path = "/videos/" + encodeURIComponent(id ?? "");
@@ -24,6 +33,21 @@ export default function Detail() {
     enabled: valid,
     initialData: () => (valid ? library().detail(id) : undefined),
     initialDataUpdatedAt: 0,
+    placeholderData: () => {
+      const v = client.getQueryData<VideoPreview>(["selected-video"]);
+      return v && v.id === id
+        ? {
+            data: {
+              ...v,
+              summary: null,
+              whyHn: null,
+              topics: v.topics ?? [],
+              availability: v.availability ?? "unknown",
+              categories: [],
+            },
+          }
+        : undefined;
+    },
     queryFn: ({ signal }) => api("/api/v1" + path, {}, videoDetail, signal),
     retry: 1,
   });
@@ -31,7 +55,7 @@ export default function Detail() {
     path + "/mentions",
     { limit: "3" },
     mentionPage,
-    !!query.data && valid,
+    expanded && !!query.data && valid,
   );
   const p = usePalette();
   const v = query.data?.data;
@@ -64,12 +88,13 @@ export default function Detail() {
   return (
     <Screen>
       {back}
+      <Player key={v.id} video={v} startOnOpen={play === "1"} />
       <Videos
+        enabled={expanded}
         path={path + "/related"}
-        empty="No related videos in this export."
+        empty={expanded ? "No related videos in this export." : ""}
         header={
           <View style={{ gap: 16, padding: 20 }}>
-            <Player key={v.id} video={v} />
             <Copy title large>
               {v.title}
             </Copy>
@@ -106,84 +131,101 @@ export default function Detail() {
                 );
               })}
             </View>
-            {v.availability !== "unknown" && v.availability !== "available" && (
-              <Copy muted>
-                Playback status: {v.availability.replaceAll("_", " ")}.
-              </Copy>
-            )}
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              <Action
-                selected
-                label="Open in YouTube"
-                onPress={() => void open(url)}
-              />
-              <Action
-                label="Share"
-                onPress={() =>
-                  void Share.share({ message: v.title + "\n" + url }).catch(
-                    () => Alert.alert("Sharing is unavailable."),
-                  )
-                }
-              />
-            </View>
-            {v.summary && <Copy>{v.summary}</Copy>}
-            <Copy title>Why this video?</Copy>
-            <Copy>
-              {v.whyHn ||
-                "Selected from HackerTube’s community recommendation dataset."}
-            </Copy>
-            <Copy muted>
-              Source score {v.score} · {v.recommendationCount} HN recommenders
-            </Copy>
-            <Copy title>HN discussion</Copy>
-            {mentions.isPending ? (
-              <Notice busy message="Loading comments…" />
-            ) : null}
-            {mentions.data?.pages
-              .flatMap((pg) => pg.data)
-              .map((m) => (
+            <Action
+              label={expanded ? "Hide description" : "Description"}
+              expanded={expanded}
+              onPress={() => setExpandedId(expanded ? null : id)}
+            />
+            {expanded && (
+              <>
+                <Copy muted>Playback requires an internet connection.</Copy>
+                {v.availability !== "unknown" &&
+                  v.availability !== "available" && (
+                    <Copy muted>
+                      Playback status: {v.availability.replaceAll("_", " ")}.
+                    </Copy>
+                  )}
                 <View
-                  key={m.commentId}
-                  style={{
-                    gap: 8,
-                    paddingLeft: 12,
-                    borderLeftColor: p.accent,
-                    borderLeftWidth: 2,
-                  }}
+                  style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}
                 >
-                  <Copy muted>
-                    {[m.author, m.month, m.stance].filter(Boolean).join(" · ")}
-                  </Copy>
-                  {m.text && <Copy>{m.text}</Copy>}
                   <Action
-                    label="View HN comment"
+                    selected
+                    label="Open in YouTube"
+                    onPress={() => void open(url)}
+                  />
+                  <Action
+                    label="Share"
                     onPress={() =>
-                      void open(
-                        "https://news.ycombinator.com/item?id=" + m.commentId,
+                      void Share.share({ message: v.title + "\n" + url }).catch(
+                        () => Alert.alert("Sharing is unavailable."),
                       )
                     }
                   />
                 </View>
-              ))}
-            {mentions.isError ? (
-              <Notice
-                message="Comments could not load."
-                retry={() =>
-                  mentions.isFetchNextPageError
-                    ? void mentions.fetchNextPage()
-                    : void mentions.refetch()
-                }
-              />
-            ) : mentions.hasNextPage ? (
-              <Action
-                label="More comments"
-                disabled={mentions.isFetching}
-                onPress={() => void mentions.fetchNextPage()}
-              />
-            ) : mentions.data && !mentions.data.pages[0]?.data.length ? (
-              <Copy muted>No comments in this export.</Copy>
-            ) : null}
-            <Copy title>Related videos</Copy>
+                {v.summary && <Copy>{v.summary}</Copy>}
+                <Copy title>Why this video?</Copy>
+                <Copy>
+                  {v.whyHn ||
+                    "Selected from HackerTube’s community recommendation dataset."}
+                </Copy>
+                <Copy muted>
+                  Source score {v.score} · {v.recommendationCount} HN
+                  recommenders
+                </Copy>
+                <Copy title>HN discussion</Copy>
+                {mentions.isPending ? (
+                  <Notice busy message="Loading comments…" />
+                ) : null}
+                {mentions.data?.pages
+                  .flatMap((pg) => pg.data)
+                  .map((m) => (
+                    <View
+                      key={m.commentId}
+                      style={{
+                        gap: 8,
+                        paddingLeft: 12,
+                        borderLeftColor: p.accent,
+                        borderLeftWidth: 2,
+                      }}
+                    >
+                      <Copy muted>
+                        {[m.author, m.month, m.stance]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </Copy>
+                      {m.text && <Copy>{m.text}</Copy>}
+                      <Action
+                        label="View HN comment"
+                        onPress={() =>
+                          void open(
+                            "https://news.ycombinator.com/item?id=" +
+                              m.commentId,
+                          )
+                        }
+                      />
+                    </View>
+                  ))}
+                {mentions.isError ? (
+                  <Notice
+                    message="Comments could not load."
+                    retry={() =>
+                      mentions.isFetchNextPageError
+                        ? void mentions.fetchNextPage()
+                        : void mentions.refetch()
+                    }
+                  />
+                ) : mentions.hasNextPage ? (
+                  <Action
+                    label="More comments"
+                    disabled={mentions.isFetching}
+                    onPress={() => void mentions.fetchNextPage()}
+                  />
+                ) : mentions.data && !mentions.data.pages[0]?.data.length ? (
+                  <Copy muted>No comments in this export.</Copy>
+                ) : null}
+                <Copy title>Related videos</Copy>
+              </>
+            )}
           </View>
         }
       />

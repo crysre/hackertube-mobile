@@ -78,11 +78,13 @@ export function Action({
   label,
   onPress,
   selected,
+  expanded,
   disabled,
 }: {
   label: string;
   onPress: () => void;
   selected?: boolean;
+  expanded?: boolean;
   disabled?: boolean;
 }) {
   const p = usePalette();
@@ -90,7 +92,7 @@ export function Action({
     <Pressable
       accessibilityRole="button"
       disabled={disabled}
-      accessibilityState={{ selected, disabled }}
+      accessibilityState={{ selected, disabled, expanded }}
       onPress={onPress}
       style={({ pressed }) => ({
         alignSelf: "flex-start",

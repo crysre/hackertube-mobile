@@ -8,10 +8,17 @@ import { playerSource, playerEvent } from "../lib/youtube";
 import { Thumbnail } from "./videos";
 import { Action, Copy } from "./ui";
 import { changeLocal } from "../stores/library";
-export function Player({ video }: { video: LocalVideo }) {
+export function Player({
+  video,
+  startOnOpen = false,
+}: {
+  video: LocalVideo;
+  startOnOpen?: boolean;
+}) {
   const [focused, setFocused] = useState(false),
     [active, setActive] = useState(AppState.currentState === "active"),
-    [session, setSession] = useState(0),
+    [session, setSession] = useState(startOnOpen ? 1 : 0),
+    [blocked, setBlocked] = useState(false),
     [error, setError] = useState("");
   const [width, setWidth] = useState(0),
     [ready, setReady] = useState(false);
@@ -60,6 +67,7 @@ export function Player({ video }: { video: LocalVideo }) {
   function start() {
     played.current = false;
     setReady(false);
+    setBlocked(false);
     setError("");
     setSession((v) => v + 1);
   }
@@ -87,7 +95,7 @@ export function Player({ video }: { video: LocalVideo }) {
           originWhitelist={["*"]}
           allowsFullscreenVideo
           allowsInlineMediaPlayback
-          mediaPlaybackRequiresUserAction
+          mediaPlaybackRequiresUserAction={false}
           allowsPictureInPictureMediaPlayback={false}
           allowsAirPlayForMediaPlayback={false}
           allowFileAccess={false}
@@ -116,6 +124,7 @@ export function Player({ video }: { video: LocalVideo }) {
               setError(msg.message);
               return;
             }
+            setBlocked(msg.event === "blocked");
             setError("");
             setReady(true);
             if (msg.event === "playing" && !played.current) {
@@ -131,14 +140,16 @@ export function Player({ video }: { video: LocalVideo }) {
       ) : (
         <Thumbnail video={video} />
       )}
+      {blocked && !error && (
+        <Copy muted>Tap Play in the YouTube player to start.</Copy>
+      )}
       {error && <Copy muted>{error}</Copy>}
-      {eligible && source && width >= 200 && (!mounted || !!error) && (
+      {eligible && source && width >= 200 && (!session || !!error) && (
         <Action
-          label={error ? "Reload YouTube player" : "Load YouTube player"}
+          label={error ? "Reload YouTube player" : "Play video"}
           onPress={start}
         />
       )}
-      <Copy muted>Playback requires an internet connection.</Copy>
     </View>
   );
 }

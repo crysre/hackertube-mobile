@@ -142,7 +142,7 @@ Start the populated API and Expo development server using the PowerShell instruc
 
 1. Open an available video and tap **Save** and **Like**. Reopen Library after restarting the app. Check both shelves and remove one selection independently.
 2. In Library → Preferences, choose topics and a theme. Open Home and look for topic explanations on matching recommendations. New users see the publisher’s score order. Home reorders within each server page, so scrolling continues from the original cursor.
-3. In video details tap **Load YouTube player**, then tap the official play control. Try fullscreen, navigate back and background the app. Open Library → Recently watched. Opening details, loading the iframe and following the external YouTube link do not count as confirmed playback.
+3. Tap a feed thumbnail. Playback should start when YouTube is ready. If the device blocks autoplay, tap the official play control. Expand **Description** for comments, related videos and the external YouTube link. Try fullscreen, navigate back and background the app. Open Library → Recently watched. Opening details, loading the iframe and following the external YouTube link do not count as confirmed playback.
 4. Try a restricted video and use **Open in YouTube**. The player requires internet. Availability, account restrictions and embedding permissions are controlled by YouTube.
 5. Load a feed and a detail page, stop the API, then restart the mobile app while keeping Metro reachable for Expo Go. Previously loaded catalogue pages should appear. A native build with its bundle installed can be tested in airplane mode. Clear catalogue cache and watch history independently from Library.
 

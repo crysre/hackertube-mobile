@@ -20,7 +20,10 @@ vi.mock("../lib/catalogue", () => ({
   api: vi.fn(),
   usePages: () => state.page,
 }));
-vi.mock("@tanstack/react-query", () => ({ useQuery: () => state.detail }));
+vi.mock("@tanstack/react-query", () => ({
+  useQueryClient: () => ({}),
+  useQuery: () => state.detail,
+}));
 vi.mock("react-native-safe-area-context", () => ({
   SafeAreaView: ({ children }) => <div>{children}</div>,
 }));
@@ -122,7 +125,8 @@ it("handles an invalid route ID and unavailable video metadata", () => {
     },
   };
   const html = renderToStaticMarkup(<Detail />);
-  expect(html).toContain("private");
-  expect(html).toContain("Open in YouTube");
-  expect(html).toContain("Why this video?");
+  expect(html).toContain("Description");
+  expect(html).toContain("Save");
+  expect(html).not.toContain("Open in YouTube");
+  expect(html).not.toContain("Why this video?");
 });

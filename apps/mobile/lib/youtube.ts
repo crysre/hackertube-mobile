@@ -17,7 +17,8 @@ export function playerSource(id: string, applicationId: string | null) {
  <script>
  function send(event,code){window.ReactNativeWebView.postMessage(JSON.stringify({id:"${id}",event:event,code:code}));}
  function onYouTubeIframeAPIReady(){new YT.Player('player',{events:{
- onReady:function(){send('ready');},
+ onReady:function(e){send('ready');e.target.playVideo();},
+ onAutoplayBlocked:function(){send('blocked');},
  onStateChange:function(e){if(e.data===YT.PlayerState.PLAYING)send('playing');},
  onError:function(e){send('error',e.data);}
  }});}
@@ -28,13 +29,14 @@ export function playerEvent(
   raw: string,
   id: string,
 ):
-  | { event: "playing" | "ready" }
+  | { event: "playing" | "ready" | "blocked" }
   | { event: "error"; message: string }
   | undefined {
   try {
     const e = JSON.parse(raw);
     if (e.id !== id) return;
-    if (e.event === "ready" || e.event === "playing") return { event: e.event };
+    if (e.event === "ready" || e.event === "playing" || e.event === "blocked")
+      return { event: e.event };
     if (e.event === "error") {
       const messages: Record<number, string> = {
         2: "This video ID is invalid.",
