@@ -2,6 +2,8 @@ import { expect, it } from "vitest";
 import { postgres, connection } from "./postgres";
 import { readDataset } from "../scripts/dataset";
 import { publish } from "../scripts/publish";
+import { createApp } from "../src";
+import { videoPreview } from "@field/shared";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -107,7 +109,31 @@ it.skipIf(!process.env.FIELDNOTES_TEST_DATA)(
       const report = await db.transaction((tx) => publish(connection(tx), d));
       expect(report.imported.Video).toBe(d.videos.length);
       expect(report.imported.VideoEmbedding).toBe(d.ids.length);
-      console.log(report);
+      const app = createApp(() => ({
+        ...connection(db),
+        close: async () => {},
+      }));
+      const env = {
+        DATABASE_URL: "unused",
+        PUBLIC_LIMIT: { limit: async () => ({ success: true }) },
+      };
+      const feed = await app.request("/api/v1/feed?limit=5", {}, env);
+      expect(feed.status).toBe(200);
+      const page = await feed.json();
+      const first = videoPreview.parse(page.data[0]);
+      expect(first.recommendationCount).toBeGreaterThan(0);
+      const original = d.videos.find((v) => v.vid === first.id)!;
+      expect(first.score).toBe(original.score);
+      const details = await (
+        await app.request("/api/v1/videos/" + first.id, {}, env)
+      ).json();
+      expect(details.data.whyHn).toBe(original.why_hn);
+      const mentions = await (
+        await app.request("/api/v1/videos/" + first.id + "/mentions", {}, env)
+      ).json();
+      expect(mentions.data[0].url).toMatch(
+        /^https:\/\/news\.ycombinator\.com\/item\?id=/,
+      );
     } finally {
       await db.close();
     }
