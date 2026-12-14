@@ -27,3 +27,13 @@ Implemented the snapshot importer and all eleven catalogue endpoints. The Worker
 All 37 tests passed with the official export enabled, including 6,454 videos, 39,834 mention pairs and 6,454 vectors imported into disposable PGlite with pgvector. The suite verified duplicate handling, rollback, replacement, repeated imports, full-text search, cache hits, rate limits, input failures, cursor ties and null publication dates. The full-export API check compared results with source scores, explanations and comment URLs. ESLint and strict TypeScript checks passed across the workspace.
 
 Wrangler dry-run packaged the Worker and recognised the rate-limit binding. Local workerd returned 200 for health and 400 for invalid catalogue requests. Live Neon connectivity, production edge cache behaviour and deployed latency remain unverified. Mobile catalogue navigation awaits Phase 3 approval.
+
+## Phase 3 verification
+
+The mobile client uses shared response schemas, cancellable requests, bounded retries and cursor-based TanStack Query pages. Home provides virtualised recommendations, category filters and pull-to-refresh. Explore exposes collections, paged taxonomy and random discovery. Search supports debouncing, filters, sorting and eight device-local recent submitted terms. Video details display the source explanation, score, discussion links, original comments and related videos.
+
+Phase 3 includes an external YouTube link. The Library tab exposes service status and reserves the library experience for Phase 4. Embedded playback, library persistence, personalised ranking and durable offline feeds await approval.
+
+Verification covered the full publisher export integration suite, mobile transport tests and rendered screen states with mocked native primitives. An attached Android phone opened the Fieldnotes splash screen in Expo Go. The USB connection ended before the catalogue walkthrough could be verified. iOS verification was limited to bundle export.
+
+Final gate: 44 tests passed (37 API and 7 mobile). Workspace lint, strict TypeScript checks, Expo dependency validation and both Android and iOS bundle exports passed.

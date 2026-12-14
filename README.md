@@ -1,6 +1,6 @@
 # Fieldnotes
 
-An unofficial native mobile reader for community-recommended YouTube videos. The native app currently checks service connectivity. The Worker serves the catalogue, full-text search, discussion evidence and related videos from PostgreSQL.
+An unofficial native mobile reader for community-recommended YouTube videos. The native app browses recommendations, searches the catalogue and presents original Hacker News discussions. The Worker serves the catalogue, full-text search, discussion evidence and related videos from PostgreSQL.
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ pnpm.cmd --filter @field/mobile start
 
 In LAN development, Expo Go uses the Metro host and port 8787 when the API URL is unset or points to localhost. Connect the phone and computer to the same Wi-Fi. For a remote API, set EXPO_PUBLIC_API_URL to its HTTPS address. Allow local connections through Windows Firewall on the private network. Use an SDK 54 compatible Expo Go or development build. On Windows, press `a` with an Android emulator running. Native iOS Simulator builds require macOS and Xcode.
 
-The launch screen should report “Service connected”. Stop Wrangler, reopen the app, and check for “Service unreachable”. Restart Wrangler and tap “Retry connection”.
+Open Home to browse the imported catalogue. Library shows the Worker connection status. A successful health check confirms that the Worker is reachable. Catalogue screens also require its database binding and an imported release.
 
 ## Database
 
@@ -73,7 +73,7 @@ pnpm.cmd --filter @field/api import:dataset $dataset
 
 The architecture uses one Worker and one database. Track request volume, Worker CPU, database compute hours, storage and transfer as traffic grows. Consult current [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [Neon plans](https://neon.com/pricing) before deployment. There is no paid AI dependency.
 
-See the [dataset inspection and attribution](docs/DATASET.md), [architecture](docs/ARCHITECTURE.md) and [phase plan](docs/IMPLEMENTATION_PLAN.md). No user account is required. Native browsing and search screens are scheduled for Phase 3. The local library, personalisation and playback follow in Phase 4.
+See the [dataset inspection and attribution](docs/DATASET.md), [architecture](docs/ARCHITECTURE.md) and [phase plan](docs/IMPLEMENTATION_PLAN.md). No user account is required. Home, Explore, Search and video details are available. The local library, personalisation and playback follow in Phase 4.
 
 Checked 14 December 2026: Workers Free allows 100,000 requests/day and 10 ms CPU/request. Neon Free includes 100 CU-hours per project/month. Sustained cache misses, CPU overruns or database usage approaching these quotas are upgrade signals. DAU alone does not predict cost.
 
@@ -117,3 +117,13 @@ $env:FIELDNOTES_TEST_DATA = (Resolve-Path data/hackertube-data).Path
 pnpm.cmd test
 Remove-Item Env:FIELDNOTES_TEST_DATA
 ```
+
+## Test the mobile catalogue manually
+
+Start the populated API and Expo development server using the PowerShell instructions above. Open the project in a compatible Expo Go client.
+
+1. On Home, change category, scroll through the feed and pull down to refresh. Cards show a duration when the source supplies one.
+2. In Explore, open a collection, a category and a topic. Tap **Surprise me** to open a randomly selected video.
+3. Search for **linear algebra**, submit the query with the keyboard, and change the sort and duration filters. The unenriched export has unknown durations, so bounded duration searches can return an empty list. Clear the input to see recent submitted searches. These eight most recent terms stay on the device.
+4. Open a video. Check its source score and explanation, expand the HN discussion and open a related video. **Share** opens the system share sheet. **Open in YouTube** delegates playback to the external app or browser.
+5. Stop the API and refresh a loaded list. Previously loaded cards should remain visible with a retry action. Restart the service and retry. Cold offline catalogue access, saved and liked videos, history and embedded playback are scheduled for Phase 4.
