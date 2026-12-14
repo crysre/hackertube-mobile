@@ -1,0 +1,13 @@
+{
+  "name": "@field/shared",
+  "private": true,
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "zod": "^4"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@field/api",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "generate": "prisma generate"
+  },
+  "dependencies": {
+    "hono": "^4",
+    "@prisma/client": "6.19.3",
+    "@prisma/adapter-neon": "6.19.3",
+    "@field/shared": "workspace:*",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "prisma": "6.19.3",
+    "wrangler": "^4",
+    "vitest": "^4"
+  }
+}

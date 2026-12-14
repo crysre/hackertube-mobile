@@ -1,0 +1,128 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model DatasetVersion {
+  digest     String   @id
+  sourceUrl  String
+  exportedAt DateTime
+  importedAt DateTime @default(now())
+  videos     Video[]
+}
+
+model Channel {
+  name   String  @id
+  videos Video[]
+}
+
+model Video {
+  id                  String                   @id @db.VarChar(11)
+  title               String
+  url                 String
+  channelName         String?
+  channel             Channel?                 @relation(fields: [channelName], references: [name])
+  summary             String?
+  whyHn               String?
+  primaryTopic        String?
+  contentType         String?
+  level               String?
+  shelfLife           String?
+  quote               Json?
+  hn                  Json
+  score               Decimal                  @db.Decimal(16, 6)
+  recommendationCount Int
+  durationSeconds     Int?
+  publishedAt         DateTime?
+  description         String?
+  thumbnailUrl        String?
+  availability        Availability             @default(unknown)
+  metadataCheckedAt   DateTime?
+  digest              String
+  dataset             DatasetVersion           @relation(fields: [digest], references: [digest])
+  createdAt           DateTime                 @default(now())
+  updatedAt           DateTime                 @updatedAt
+  categories          Category[]
+  topics              VideoTopic[]
+  mentions            HackerNewsMention[]
+  outgoing            RelatedVideo[]           @relation("source")
+  incoming            RelatedVideo[]           @relation("target")
+  embedding           VideoEmbedding?
+  search              Unsupported("tsvector")? @default(dbgenerated())
+
+  @@index([score(sort: Desc), id])
+  @@index([publishedAt(sort: Desc), id])
+  @@index([digest])
+  @@index([channelName])
+}
+
+enum Availability {
+  unknown
+  available
+  unavailable
+  private
+  embedding_disabled
+  age_restricted
+}
+
+model Category {
+  id          String  @id
+  name        String
+  description String?
+  areaId      String
+  areaName    String
+  videos      Video[]
+}
+
+model Topic {
+  name   String       @id
+  videos VideoTopic[]
+}
+
+model VideoTopic {
+  videoId   String
+  topicName String
+  video     Video  @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  topic     Topic  @relation(fields: [topicName], references: [name], onDelete: Cascade)
+
+  @@id([videoId, topicName])
+  @@index([topicName, videoId])
+}
+
+model HackerNewsMention {
+  videoId    String
+  commentId  Int
+  video      Video   @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  url        String
+  author     String?
+  month      String?
+  storyTitle String?
+  stance     String
+  why        String?
+  quote      String?
+  text       String?
+
+  @@id([videoId, commentId])
+}
+
+model RelatedVideo {
+  sourceId           String
+  targetId           String
+  sharedRecommenders Int
+  source             Video  @relation("source", fields: [sourceId], references: [id], onDelete: Cascade)
+  target             Video  @relation("target", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@id([sourceId, targetId])
+  @@index([targetId])
+}
+
+model VideoEmbedding {
+  videoId   String                     @id
+  video     Video                      @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  embedding Unsupported("vector(384)")
+}

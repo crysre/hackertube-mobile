@@ -1,0 +1,77 @@
+# Fieldnotes
+
+An unofficial native mobile reader for community-recommended YouTube videos. Phase 1 provides a runnable service connection screen, a Worker liveness endpoint and the PostgreSQL catalogue schema.
+
+```mermaid
+flowchart LR
+  Mobile[Expo iOS / Android] -->|HTTPS| API[Hono on Workers]
+  API -->|Prisma Neon adapter| DB[(PostgreSQL + pgvector)]
+```
+
+## Run locally in PowerShell
+
+Use Node 22 LTS (22.19 or later) and pnpm 10.32.1. Run commands from the repository root. For a fresh checkout:
+
+```powershell
+npm.cmd install --global pnpm@10.32.1
+pnpm.cmd install --frozen-lockfile
+Copy-Item apps/api/.env.example apps/api/.env
+pnpm.cmd --filter @field/api generate
+pnpm.cmd --filter @field/api dev --ip 0.0.0.0
+```
+
+From another terminal, run `Invoke-RestMethod http://localhost:8787/health`. Expect status `ok` and version `1`. Unknown paths return HTTP 404 and an error code. Liveness works without Neon credentials.
+
+```powershell
+Copy-Item apps/mobile/.env.example apps/mobile/.env
+pnpm.cmd --filter @field/mobile start
+```
+
+Set EXPO_PUBLIC_API_URL in apps/mobile/.env to the computer’s LAN HTTP address on port 8787 for a physical device, or http://10.0.2.2:8787 for Android Emulator. Allow local connections through Windows Firewall on the private network. Use an SDK 54 compatible Expo Go or development build. On Windows, press `a` with an Android emulator running. Native iOS Simulator builds require macOS and Xcode.
+
+The launch screen should report “Service connected”. Stop Wrangler, reopen the app, and check for “Service unreachable”. Restart Wrangler and tap “Retry connection”.
+
+## Database
+
+Create a Neon project and an empty development branch. Set DATABASE_URL in apps/api/.env to that branch’s direct PostgreSQL URI with TLS. Apply the migration with a role allowed to create the vector extension.
+
+```powershell
+pnpm.cmd --filter @field/api exec prisma migrate deploy
+pnpm.cmd --filter @field/api exec prisma migrate status
+```
+
+For local Worker database bindings, copy apps/api/.env to apps/api/.dev.vars. Use Wrangler secrets for deployed workers. Keep database URLs out of EXPO_PUBLIC_* variables. Catalogue routes and ingestion are scheduled for Phase 2.
+
+## Verification and builds
+
+```powershell
+pnpm.cmd --filter @field/api exec prisma validate
+pnpm.cmd typecheck
+pnpm.cmd lint
+pnpm.cmd test
+pnpm.cmd --filter @field/api exec wrangler deploy --dry-run
+pnpm.cmd --filter @field/mobile exec expo export --platform android
+pnpm.cmd --filter @field/mobile exec expo export --platform ios
+pnpm.cmd audit --prod
+```
+
+For a local Android debug build, install Android Studio, Android SDK and JDK 17, start an emulator, then run `pnpm.cmd --filter @field/mobile exec expo run:android`. For an intentional Worker deployment, sign in using `pnpm.cmd --filter @field/api exec wrangler login`, set the database secret with `pnpm.cmd --filter @field/api exec wrangler secret put DATABASE_URL`, then run `pnpm.cmd --filter @field/api exec wrangler deploy`. Use the resulting HTTPS endpoint as the mobile API URL.
+
+## Data and operations
+
+Inspect the original archive locally with these commands. Phase 1 ships the schema only.
+
+```powershell
+New-Item -ItemType Directory -Force data
+Invoke-WebRequest https://hackertube.org/download/hackertube-data.zip -OutFile data/export.zip
+Expand-Archive data/export.zip -DestinationPath data
+Get-Content data/hackertube-data/DATA.md
+```
+
+The architecture uses one Worker and one database. Track request volume, Worker CPU, database compute hours, storage and transfer as traffic grows. Consult current [Workers limits](https://developers.cloudflare.com/workers/platform/limits/) and [Neon plans](https://neon.com/pricing) before deployment. There is no paid AI dependency.
+
+See the [dataset inspection and attribution](docs/DATASET.md), [architecture](docs/ARCHITECTURE.md) and [phase plan](docs/IMPLEMENTATION_PLAN.md). No user account is required. Feed, search, library, personalised ranking and YouTube playback belong to subsequent phases.
+
+Checked 14 December 2026: Workers Free allows 100,000 requests/day and 10 ms CPU/request. Neon Free includes 100 CU-hours per project/month. Sustained cache misses, CPU overruns or database usage approaching these quotas are upgrade signals. DAU alone does not predict cost.
+
+The Phase 1 production dependency audit reports 25 high and 9 moderate advisories after compatible patches. See the phase plan for affected packages. Address these before release.

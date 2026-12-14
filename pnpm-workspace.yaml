@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+onlyBuiltDependencies:
+  - "@prisma/client"
+  - "@prisma/engines"
+  - prisma
+  - esbuild
+  - workerd
+  - sharp
+
+overrides:
+  "postcss@>=8.0.0 <8.5.23": "^8.5.23"
+  "effect@>=3 <3.22.1": "^3.22.1"
