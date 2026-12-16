@@ -1,3 +1,4 @@
+import { resolveTheme } from "../components/ui";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -131,3 +132,13 @@ it("handles an invalid route ID and unavailable video metadata", () => {
   expect(html).not.toContain("Open in YouTube");
   expect(html).not.toContain("Why this video?");
 });
+
+it.each(["light", "dark"])(
+  "respects manual choices when the phone is %s",
+  (system) => {
+    expect(resolveTheme("light", system)).toBe("light");
+    expect(resolveTheme("dark", system)).toBe("dark");
+    expect(resolveTheme("system", system)).toBe(system);
+    expect(resolveTheme(undefined, system)).toBe(system);
+  },
+);

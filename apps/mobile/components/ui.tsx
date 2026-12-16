@@ -3,11 +3,11 @@ import {
   TouchableOpacity,
   Text,
   View,
-  useColorScheme,
   ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { createContext, useContext } from "react";
 import type { ComponentProps, ReactNode } from "react";
 const light = {
   bg: "#FAFAF9",
@@ -25,7 +25,16 @@ const dark = {
   accent: "#87E4C7",
   surface: "#222428",
 };
-export const usePalette = () => (useColorScheme() === "dark" ? dark : light);
+export function resolveTheme(
+  preference: unknown,
+  system: string | null | undefined,
+) {
+  if (preference === "light" || preference === "dark") return preference;
+  return system === "dark" ? "dark" : "light";
+}
+export const ThemeContext = createContext<"light" | "dark">("light");
+export const usePalette = () =>
+  useContext(ThemeContext) === "dark" ? dark : light;
 export function Copy({
   children,
   title = false,

@@ -1,4 +1,4 @@
-import { FlatList, View, Appearance } from "react-native";
+import { FlatList, View } from "react-native";
 import { router } from "expo-router";
 import { taxonomyPage } from "@field/shared";
 import { usePages } from "../lib/catalogue";
@@ -54,7 +54,6 @@ export default function Preferences() {
                   selected={theme === c}
                   onPress={() => {
                     changeLocal((s) => s.setPreference("theme", c));
-                    Appearance.setColorScheme(c === "system" ? null : c);
                   }}
                 />
               ))}

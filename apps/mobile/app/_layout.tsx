@@ -3,21 +3,21 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Appearance } from "react-native";
-import { library } from "../stores/library";
+import { Appearance, useColorScheme } from "react-native";
+import { library, useLibraryRevision } from "../stores/library";
 import { attachOfflineCache } from "../lib/offline";
-import { Notice, Screen } from "../components/ui";
+import { Notice, Screen, ThemeContext, resolveTheme } from "../components/ui";
 const client = new QueryClient();
 export default function Layout() {
+  useLibraryRevision();
+  const system = useColorScheme();
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let stop: (() => void) | undefined;
     try {
-      const theme = library().preference("theme");
-      if (theme === "light" || theme === "dark")
-        Appearance.setColorScheme(theme);
+      Appearance.setColorScheme(null);
       stop = attachOfflineCache(client, library());
       setReady(true);
     } catch {
@@ -38,10 +38,13 @@ export default function Layout() {
       </Screen>
     );
   if (!ready) return null;
+  const theme = resolveTheme(library().preference("theme"), system);
   return (
     <QueryClientProvider client={client}>
-      <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <ThemeContext.Provider value={theme}>
+        <StatusBar style={theme === "dark" ? "light" : "dark"} />
+        <Stack screenOptions={{ headerShown: false }} />
+      </ThemeContext.Provider>
     </QueryClientProvider>
   );
 }
