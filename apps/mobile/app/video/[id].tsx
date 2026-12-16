@@ -61,6 +61,7 @@ export default function Detail() {
   const v = query.data?.data;
   const back = (
     <Action
+      back
       label="Back"
       onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
     />
@@ -95,9 +96,7 @@ export default function Detail() {
         empty={expanded ? "No related videos in this export." : ""}
         header={
           <View style={{ gap: 16, padding: 20 }}>
-            <Copy title large>
-              {v.title}
-            </Copy>
+            <Copy title>{v.title}</Copy>
             {v.channelName && <Copy muted>{v.channelName}</Copy>}
             <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
               {(["saved", "liked"] as const).map((kind) => {
@@ -105,6 +104,15 @@ export default function Detail() {
                 return (
                   <Action
                     key={kind}
+                    icon={
+                      kind === "saved"
+                        ? active
+                          ? "bookmark"
+                          : "bookmark-outline"
+                        : active
+                          ? "heart"
+                          : "heart-outline"
+                    }
                     selected={active}
                     label={
                       kind === "saved"
@@ -133,6 +141,7 @@ export default function Detail() {
             </View>
             <Action
               label={expanded ? "Hide description" : "Description"}
+              wide
               expanded={expanded}
               onPress={() => setExpandedId(expanded ? null : id)}
             />
@@ -150,10 +159,12 @@ export default function Detail() {
                 >
                   <Action
                     selected
+                    icon="logo-youtube"
                     label="Open in YouTube"
                     onPress={() => void open(url)}
                   />
                   <Action
+                    icon="share-outline"
                     label="Share"
                     onPress={() =>
                       void Share.share({ message: v.title + "\n" + url }).catch(

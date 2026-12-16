@@ -27,6 +27,7 @@ export default function Preferences() {
   return (
     <Screen>
       <Action
+        back
         label="Back"
         onPress={() =>
           router.canGoBack() ? router.back() : router.replace("/library")
@@ -42,7 +43,14 @@ export default function Preferences() {
               {(["system", "light", "dark"] as const).map((c) => (
                 <Action
                   key={c}
-                  label={c + " theme"}
+                  icon={
+                    c === "system"
+                      ? "phone-portrait-outline"
+                      : c === "dark"
+                        ? "moon-outline"
+                        : "sunny-outline"
+                  }
+                  label={c.charAt(0).toUpperCase() + c.slice(1)}
                   selected={theme === c}
                   onPress={() => {
                     changeLocal((s) => s.setPreference("theme", c));
@@ -53,6 +61,8 @@ export default function Preferences() {
             </Chips>
             <View style={{ padding: 20, gap: 8 }}>
               <Action
+                wide
+                icon="information-circle-outline"
                 label="About, privacy and licences"
                 onPress={() => router.push("/about")}
               />
@@ -67,6 +77,7 @@ export default function Preferences() {
         renderItem={({ item }) => (
           <View style={{ paddingHorizontal: 20, paddingBottom: 6 }}>
             <Action
+              icon={selected.includes(item) ? "checkmark" : "add"}
               label={item}
               selected={selected.includes(item)}
               onPress={() => toggle(item)}

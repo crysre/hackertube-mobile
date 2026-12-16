@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlatList, Pressable, View, Text } from "react-native";
+import { FlatList, TouchableOpacity, View, Text } from "react-native";
 import { router } from "expo-router";
 import { useMutation } from "@tanstack/react-query";
 import { taxonomyPage, videoPage } from "@field/shared";
@@ -34,24 +34,32 @@ export default function Explore() {
         data={query.data?.pages.flatMap((x) => x.data) ?? []}
         keyExtractor={(r) => r.id}
         ListHeaderComponent={
-          <View style={{ gap: 12 }}>
+          <View style={{ gap: 24 }}>
             <View style={{ paddingHorizontal: 20, gap: 12 }}>
               <Copy title>Collections</Copy>
               <Action
+                wide
+                icon="ribbon-outline"
                 label="Highly recommended"
                 onPress={() => browse("feed", "", "Highly recommended")}
               />
               <Action
+                wide
+                icon="terminal-outline"
                 label="Inside compilers"
                 onPress={() => browse("search", "compiler", "Inside compilers")}
               />
               <Action
+                wide
+                icon="grid-outline"
                 label="Linear algebra"
                 onPress={() =>
                   browse("search", "linear algebra", "Linear algebra")
                 }
               />
               <Action
+                wide
+                icon="shuffle"
                 selected
                 label={random.isPending ? "Finding a video…" : "Surprise me"}
                 disabled={random.isPending}
@@ -80,7 +88,7 @@ export default function Explore() {
           </View>
         }
         renderItem={({ item }) => (
-          <Pressable
+          <TouchableOpacity
             accessibilityRole="button"
             onPress={() => browse(kind, item.id, item.name)}
             style={{
@@ -96,7 +104,7 @@ export default function Explore() {
               {item.name}
             </Text>
             <Text style={{ color: p.muted }}>›</Text>
-          </Pressable>
+          </TouchableOpacity>
         )}
         ListEmptyComponent={
           <Notice

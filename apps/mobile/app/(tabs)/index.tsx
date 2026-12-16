@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { taxonomyPage, appName } from "@field/shared";
 import { usePages } from "../../lib/catalogue";
@@ -10,7 +11,18 @@ export default function Home() {
   const filters = usePages("/categories", {}, taxonomyPage);
   return (
     <Screen>
-      <Heading>{appName}</Heading>
+      <Heading
+        action={
+          <Action
+            iconOnly
+            icon="options-outline"
+            label="Preferences"
+            onPress={() => router.push("/preferences")}
+          />
+        }
+      >
+        {appName}
+      </Heading>
       <Videos
         rank={rank}
         path="/feed"
@@ -20,7 +32,7 @@ export default function Home() {
           <>
             <Chips>
               <Action
-                label="All recommendations"
+                label="For you"
                 selected={!category}
                 onPress={() => setCategory(undefined)}
               />

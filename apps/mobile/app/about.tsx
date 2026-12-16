@@ -13,6 +13,7 @@ export default function About() {
   return (
     <Screen>
       <Action
+        back
         label="Back"
         onPress={() =>
           router.canGoBack() ? router.back() : router.replace("/library")

@@ -20,6 +20,7 @@ export default function Browse() {
   return (
     <Screen>
       <Action
+        back
         label="Back"
         onPress={() =>
           router.canGoBack() ? router.back() : router.replace("/explore")

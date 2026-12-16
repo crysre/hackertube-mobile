@@ -1,7 +1,7 @@
 import {
   FlatList,
   Image,
-  Pressable,
+  TouchableOpacity,
   Text,
   View,
   RefreshControl,
@@ -47,7 +47,11 @@ export function Thumbnail({ video }: { video: VideoPreview }) {
             bottom: 8,
             right: 8,
             color: "white",
-            backgroundColor: "#181b18",
+            backgroundColor: "#101113E6",
+            fontSize: 13,
+            fontVariant: ["tabular-nums"],
+            fontWeight: "600",
+            paddingVertical: 3,
             paddingHorizontal: 6,
             borderRadius: 4,
           }}
@@ -62,7 +66,7 @@ export function VideoCard({ video }: { video: RankedVideo }) {
   const p = usePalette();
   const client = useQueryClient();
   return (
-    <Pressable
+    <TouchableOpacity
       accessibilityRole="button"
       accessibilityLabel={[
         video.title,
@@ -78,17 +82,25 @@ export function VideoCard({ video }: { video: RankedVideo }) {
           params: { id: video.id, play: "1" },
         });
       }}
-      style={({ pressed }) => ({
+      activeOpacity={0.72}
+      style={{
         gap: 8,
         marginHorizontal: 20,
         paddingVertical: 15,
         borderBottomColor: p.line,
         borderBottomWidth: 1,
-        opacity: pressed ? 0.8 : 1,
-      })}
+      }}
     >
       <Thumbnail video={video} />
-      <Text style={{ fontSize: 20, fontWeight: "600", color: p.ink }}>
+      <Text
+        style={{
+          fontSize: 19,
+          lineHeight: 25,
+          letterSpacing: -0.3,
+          fontWeight: "700",
+          color: p.ink,
+        }}
+      >
         {video.title}
       </Text>
       <Copy muted>
@@ -97,7 +109,7 @@ export function VideoCard({ video }: { video: RankedVideo }) {
           .join("  ·  ")}
       </Copy>
       {video.reason && <Copy muted>{video.reason}</Copy>}
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 function Skeleton() {
@@ -106,7 +118,7 @@ function Skeleton() {
     <View
       accessible
       accessibilityLabel="Loading videos"
-      style={{ padding: 20, gap: 12 }}
+      style={{ paddingHorizontal: 20, paddingVertical: 15, gap: 8 }}
     >
       <View
         style={{
@@ -149,11 +161,13 @@ export function Videos({
     [q.data, rank],
   );
   const more = () => {
-    if (q.hasNextPage && !q.isFetching) void q.fetchNextPage();
+    if (enabled && q.hasNextPage && !q.isFetching) void q.fetchNextPage();
   };
   return (
     <FlatList
       data={enabled ? rows : []}
+      contentContainerStyle={{ paddingBottom: 28 }}
+      keyboardDismissMode="on-drag"
       keyboardShouldPersistTaps="handled"
       keyExtractor={(v) => v.id}
       renderItem={({ item }) => <VideoCard video={item} />}

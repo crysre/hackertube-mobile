@@ -4,6 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { Videos } from "../components/videos";
 import Detail from "../app/video/[id]";
 const state = vi.hoisted(() => ({ page: {}, detail: {}, id: "abcdefghijk" }));
+vi.mock("@expo/vector-icons/Ionicons", () => ({ default: () => null }));
 vi.mock("../components/player", () => ({
   Player: () => <div>YouTube player</div>,
 }));
@@ -35,7 +36,7 @@ vi.mock("react-native", () => ({
   ),
   Image: () => <img alt="" />,
   Text: ({ children }) => <span>{children}</span>,
-  Pressable: ({ children }) => <button>{children}</button>,
+  TouchableOpacity: ({ children }) => <button>{children}</button>,
   RefreshControl: () => null,
   ActivityIndicator: () => null,
   ScrollView: ({ children }) => <div>{children}</div>,

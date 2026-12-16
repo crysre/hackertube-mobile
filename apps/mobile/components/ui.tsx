@@ -1,29 +1,29 @@
 import {
   ActivityIndicator,
-  Platform,
-  Pressable,
+  TouchableOpacity,
   Text,
   View,
   useColorScheme,
   ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { ReactNode } from "react";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import type { ComponentProps, ReactNode } from "react";
 const light = {
-  bg: "#faf9f6",
+  bg: "#FAFAF9",
   ink: "#191d1c",
   muted: "#535f5b",
   line: "#d9dfda",
-  accent: "#186653",
+  accent: "#096653",
   surface: "#e9eeea",
 };
 const dark = {
-  bg: "#131816",
+  bg: "#101113",
   ink: "#eff3ec",
-  muted: "#b3c0ba",
-  line: "#35403a",
-  accent: "#92d3b6",
-  surface: "#232e28",
+  muted: "#B5BBC4",
+  line: "#34373C",
+  accent: "#87E4C7",
+  surface: "#222428",
 };
 export const usePalette = () => (useColorScheme() === "dark" ? dark : light);
 export function Copy({
@@ -43,11 +43,11 @@ export function Copy({
       accessibilityRole={title ? "header" : undefined}
       style={{
         color: muted ? p.muted : p.ink,
-        fontSize: large ? 36 : title ? 23 : 16,
-        fontWeight: title ? "600" : "400",
-        fontFamily: large
-          ? Platform.select({ ios: "Georgia", android: "serif" })
-          : undefined,
+        fontSize: large ? 29 : title ? 21 : 16,
+        lineHeight: large ? 35 : title ? 27 : 24,
+        letterSpacing: large ? -0.8 : title ? -0.35 : 0,
+        fontWeight: title ? "700" : "400",
+        flexShrink: 1,
       }}
     >
       {children}
@@ -65,22 +65,47 @@ export function Screen({ children }: { children: ReactNode }) {
     </SafeAreaView>
   );
 }
-export function Heading({ children }: { children: ReactNode }) {
+export function Heading({
+  children,
+  action,
+}: {
+  children: ReactNode;
+  action?: ReactNode;
+}) {
   return (
-    <View style={{ paddingHorizontal: 20, paddingVertical: 14 }}>
+    <View
+      style={{
+        paddingHorizontal: 20,
+        paddingVertical: 16,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 12,
+      }}
+    >
       <Copy title large>
         {children}
       </Copy>
+      {action}
     </View>
   );
 }
+type IconName = ComponentProps<typeof Ionicons>["name"];
 export function Action({
+  icon,
+  wide = false,
+  back = false,
+  iconOnly = false,
   label,
   onPress,
   selected,
   expanded,
   disabled,
 }: {
+  icon?: IconName;
+  wide?: boolean;
+  back?: boolean;
+  iconOnly?: boolean;
   label: string;
   onPress: () => void;
   selected?: boolean;
@@ -89,33 +114,67 @@ export function Action({
 }) {
   const p = usePalette();
   return (
-    <Pressable
+    <TouchableOpacity
+      activeOpacity={0.62}
+      accessibilityLabel={label}
       accessibilityRole="button"
       disabled={disabled}
       accessibilityState={{ selected, disabled, expanded }}
       onPress={onPress}
-      style={({ pressed }) => ({
-        alignSelf: "flex-start",
-        borderRadius: 20,
+      style={{
+        alignSelf: wide ? "stretch" : "flex-start",
+        maxWidth: "100%",
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        marginLeft: back ? 8 : 0,
+        borderRadius: wide ? 14 : 22,
         minHeight: 44,
-        justifyContent: "center",
-        paddingHorizontal: 16,
-        borderWidth: 1,
+        justifyContent: wide ? "flex-start" : "center",
+        paddingHorizontal: iconOnly ? 11 : 14,
+        paddingVertical: 9,
+        borderWidth: 0,
         borderColor: selected ? p.accent : p.line,
-        backgroundColor: selected ? p.accent : p.bg,
-        opacity: pressed || disabled ? 0.7 : 1,
-      })}
+        backgroundColor: back ? "transparent" : selected ? p.accent : p.surface,
+        opacity: disabled ? 0.55 : 1,
+      }}
     >
-      <Text
-        style={{
-          color: selected ? p.bg : p.ink,
-          fontSize: 15,
-          fontWeight: "600",
-        }}
-      >
-        {label}
-      </Text>
-    </Pressable>
+      {(icon || back) && (
+        <Ionicons
+          accessible={false}
+          name={icon ?? "chevron-back"}
+          size={iconOnly ? 22 : 19}
+          color={selected ? p.bg : p.ink}
+        />
+      )}
+      {!iconOnly && (
+        <Text
+          style={{
+            flexShrink: 1,
+            flexGrow: wide ? 1 : 0,
+            color: selected ? p.bg : p.ink,
+            fontSize: 15,
+            fontWeight: "600",
+          }}
+        >
+          {label}
+        </Text>
+      )}
+      {wide && (
+        <Ionicons
+          accessible={false}
+          name={
+            expanded === undefined
+              ? "chevron-forward"
+              : expanded
+                ? "chevron-up"
+                : "chevron-down"
+          }
+          size={18}
+          color={selected ? p.bg : p.muted}
+        />
+      )}
+    </TouchableOpacity>
   );
 }
 export function Chips({ children }: { children: ReactNode }) {
@@ -127,7 +186,7 @@ export function Chips({ children }: { children: ReactNode }) {
       contentContainerStyle={{
         paddingHorizontal: 20,
         gap: 8,
-        paddingBottom: 10,
+        paddingBottom: 6,
       }}
     >
       {children}

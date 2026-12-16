@@ -37,29 +37,62 @@ export default function Search() {
   return (
     <Screen>
       <Heading>Search</Heading>
-      <View style={{ paddingHorizontal: 20, gap: 8, paddingBottom: 8 }}>
-        <TextInput
-          accessibilityLabel="Search videos"
-          placeholder="Search videos"
-          placeholderTextColor={p.muted}
-          value={input}
-          maxLength={128}
-          returnKeyType="search"
-          onChangeText={setInput}
-          onSubmitEditing={() => submit(input)}
+      <View
+        style={{
+          paddingHorizontal: 20,
+          gap: 8,
+          paddingBottom: 14,
+          flexDirection: "row",
+          alignItems: "center",
+        }}
+      >
+        <View
           style={{
-            borderWidth: 1,
-            borderColor: p.line,
-            borderRadius: 12,
-            padding: 12,
-            color: p.ink,
-            fontSize: 18,
+            flex: 1,
+            flexDirection: "row",
+            alignItems: "center",
             backgroundColor: p.surface,
+            borderRadius: 14,
           }}
-        />
+        >
+          <TextInput
+            accessibilityLabel="Search videos"
+            placeholder="Search videos"
+            placeholderTextColor={p.muted}
+            value={input}
+            maxLength={128}
+            returnKeyType="search"
+            onChangeText={setInput}
+            onSubmitEditing={() => submit(input)}
+            style={{
+              flex: 1,
+              minHeight: 48,
+              borderColor: p.line,
+              borderRadius: 12,
+              padding: 12,
+              color: p.ink,
+              fontSize: 18,
+              backgroundColor: p.surface,
+            }}
+          />
+          {input.length > 0 && (
+            <Action
+              iconOnly
+              icon="close-circle"
+              label="Clear search"
+              onPress={() => {
+                setInput("");
+                setTerm("");
+              }}
+            />
+          )}
+        </View>
         <Action
+          iconOnly
+          icon="options-outline"
+          expanded={filters}
           label="Filters"
-          selected={filters}
+          selected={filters || !!topic || !!duration || !!sort}
           onPress={() => setFilters(!filters)}
         />
       </View>
@@ -86,6 +119,19 @@ export default function Search() {
           <>
             {filters && (
               <>
+                {(topic || duration || sort) && (
+                  <View style={{ paddingHorizontal: 20, paddingBottom: 8 }}>
+                    <Action
+                      icon="refresh"
+                      label="Reset filters"
+                      onPress={() => {
+                        setDuration(0);
+                        setTopic(undefined);
+                        setSort(undefined);
+                      }}
+                    />
+                  </View>
+                )}
                 <Chips>
                   {[
                     "Any duration",

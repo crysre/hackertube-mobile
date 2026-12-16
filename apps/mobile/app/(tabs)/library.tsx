@@ -18,8 +18,18 @@ export default function Library() {
   }, [kind, limit, rev]);
   return (
     <Screen>
-      <Heading>Library</Heading>
-      <Action label="Preferences" onPress={() => router.push("/preferences")} />
+      <Heading
+        action={
+          <Action
+            iconOnly
+            icon="settings-outline"
+            label="Preferences"
+            onPress={() => router.push("/preferences")}
+          />
+        }
+      >
+        Library
+      </Heading>
       <FlatList
         data={rows.slice(0, limit)}
         keyExtractor={(v) => v.id}
@@ -33,7 +43,7 @@ export default function Library() {
                   {
                     saved: "Saved",
                     liked: "Liked",
-                    history: "Recently watched",
+                    history: "History",
                   }[k]
                 }
                 selected={kind === k}
@@ -63,6 +73,7 @@ export default function Library() {
             )}
             {kind === "history" && rows.length > 0 && (
               <Action
+                icon="trash-outline"
                 label="Clear watch history"
                 onPress={() =>
                   Alert.alert(
