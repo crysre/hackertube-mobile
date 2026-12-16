@@ -19,7 +19,7 @@ const config: ExpoConfig = {
   slug: "fieldnotes-mobile",
   scheme: "fieldnotes",
   version: "0.1.0",
-  plugins: ["expo-router"],
+  plugins: ["expo-router", "expo-system-ui", "./withAppPalette.cjs"],
   userInterfaceStyle: "automatic",
   android: { package: "org.fieldnotes.mobile" },
   ios: { bundleIdentifier: "org.fieldnotes.mobile" },

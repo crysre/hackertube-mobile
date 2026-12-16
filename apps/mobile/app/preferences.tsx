@@ -1,12 +1,21 @@
-import { FlatList, View } from "react-native";
+import { FlatList, View, TouchableOpacity } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import { taxonomyPage } from "@field/shared";
 import { usePages } from "../lib/catalogue";
-import { Screen, Heading, Action, Chips, Copy, Notice } from "../components/ui";
+import {
+  Screen,
+  Heading,
+  Action,
+  usePalette,
+  Copy,
+  Notice,
+} from "../components/ui";
 import { library, changeLocal, useLibraryRevision } from "../stores/library";
 import { preferredTopics } from "../features/preferences";
 export default function Preferences() {
   useLibraryRevision();
+  const palette = usePalette();
   const selected = preferredTopics(),
     theme = library().preference("theme") ?? "system";
   const q = usePages("/topics", {}, taxonomyPage);
@@ -39,25 +48,64 @@ export default function Preferences() {
         keyExtractor={(t) => t}
         ListHeaderComponent={
           <>
-            <Chips>
-              {(["system", "light", "dark"] as const).map((c) => (
-                <Action
-                  key={c}
-                  icon={
-                    c === "system"
-                      ? "phone-portrait-outline"
-                      : c === "dark"
-                        ? "moon-outline"
-                        : "sunny-outline"
-                  }
-                  label={c.charAt(0).toUpperCase() + c.slice(1)}
-                  selected={theme === c}
-                  onPress={() => {
-                    changeLocal((s) => s.setPreference("theme", c));
-                  }}
-                />
-              ))}
-            </Chips>
+            <View style={{ paddingHorizontal: 20, gap: 6 }}>
+              <Copy title>Appearance</Copy>
+              {(["system", "light", "dark"] as const).map((choice) => {
+                const checked = theme === choice;
+                const label = {
+                  system: "System",
+                  light: "Light",
+                  dark: "Dark",
+                }[choice];
+                return (
+                  <TouchableOpacity
+                    key={choice}
+                    accessibilityLabel={label}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked }}
+                    onPress={() =>
+                      changeLocal((store) =>
+                        store.setPreference("theme", choice),
+                      )
+                    }
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 12,
+                      minHeight: 50,
+                      paddingHorizontal: 14,
+                      paddingVertical: 10,
+                      borderRadius: 12,
+                      backgroundColor: palette.surface,
+                      borderWidth: 1,
+                      borderColor: checked ? palette.accent : palette.surface,
+                    }}
+                  >
+                    <Ionicons
+                      name={
+                        choice === "system"
+                          ? "phone-portrait-outline"
+                          : choice === "light"
+                            ? "sunny-outline"
+                            : "moon-outline"
+                      }
+                      size={20}
+                      color={palette.ink}
+                    />
+                    <View style={{ flex: 1 }}>
+                      <Copy>{label}</Copy>
+                    </View>
+                    {checked && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        color={palette.accent}
+                        size={22}
+                      />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
             <View style={{ padding: 20, gap: 8 }}>
               <Action
                 wide

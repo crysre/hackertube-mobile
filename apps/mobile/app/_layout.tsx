@@ -2,7 +2,7 @@ import "../global.css";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { Appearance, useColorScheme } from "react-native";
 import { library, useLibraryRevision } from "../stores/library";
 import { attachOfflineCache } from "../lib/offline";
@@ -17,7 +17,6 @@ export default function Layout() {
   useEffect(() => {
     let stop: (() => void) | undefined;
     try {
-      Appearance.setColorScheme(null);
       stop = attachOfflineCache(client, library());
       setReady(true);
     } catch {
@@ -25,6 +24,13 @@ export default function Layout() {
     }
     return () => stop?.();
   }, [attempt]);
+  const preference = ready ? library().preference("theme") : undefined;
+  useLayoutEffect(() => {
+    if (ready)
+      Appearance.setColorScheme(
+        preference === "light" || preference === "dark" ? preference : null,
+      );
+  }, [ready, preference]);
   if (failed)
     return (
       <Screen>
@@ -38,7 +44,7 @@ export default function Layout() {
       </Screen>
     );
   if (!ready) return null;
-  const theme = resolveTheme(library().preference("theme"), system);
+  const theme = resolveTheme(preference, system);
   return (
     <QueryClientProvider client={client}>
       <ThemeContext.Provider value={theme}>
