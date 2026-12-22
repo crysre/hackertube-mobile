@@ -122,8 +122,11 @@ export function createSnapshotReader(snapshot: Snapshot) {
     if (!["feed", "videos", "search", "discover"].includes(route)) missing();
     const rows = videoList(snapshot.videos, route, params);
     if (route === "discover") {
-      const pick = rows[Math.floor(Math.random() * rows.length)];
-      return { data: pick ? [pick] : [], nextCursor: null };
+      if (!rows.length) return { data: [], nextCursor: null };
+      // Some translated ARM runtimes can produce an invalid random index.
+      const index = Math.floor(Math.random() * rows.length);
+      const pick = rows[index] ?? rows[Date.now() % rows.length];
+      return { data: [pick], nextCursor: null };
     }
     return page(rows, params);
   };

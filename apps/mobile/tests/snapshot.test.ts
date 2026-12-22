@@ -77,6 +77,17 @@ it("pages the local feed and resolves taxonomy routes and filters", () => {
     nextCursor: null,
   });
 });
+it("still discovers a matching video if the random index is invalid", () => {
+  const random = vi.spyOn(Math, "random").mockReturnValue(NaN);
+  try {
+    expect(read("/api/v1/discover", { topic: "geometry" })).toEqual({
+      data: [third],
+      nextCursor: null,
+    });
+  } finally {
+    random.mockRestore();
+  }
+});
 it("ranks search matches and respects score and publication order", () => {
   const search = (sort?: string) =>
     videoPage

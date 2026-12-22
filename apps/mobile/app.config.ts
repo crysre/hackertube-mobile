@@ -17,10 +17,15 @@ const config: ExpoConfig = {
   name: brand.name,
   slug: "fieldnotes-mobile",
   scheme: "fieldnotes",
-  version: "0.2.0",
-  plugins: ["expo-router", "expo-system-ui", "./withAppPalette.cjs"],
+  version: "0.2.1",
+  plugins: [
+    "expo-router",
+    "expo-system-ui",
+    "./withAppPalette.cjs",
+    "./withNativeLibraries.cjs",
+  ],
   userInterfaceStyle: "automatic",
-  android: { package: "org.fieldnotes.mobile", versionCode: 2 },
+  android: { package: "org.fieldnotes.mobile", versionCode: 3 },
   ios: { bundleIdentifier: "org.fieldnotes.mobile" },
 };
 export default config;
