@@ -12,6 +12,7 @@ import { Videos } from "../../components/videos";
 import { recentSearches, rememberSearch } from "../../features/recentSearches";
 import { taxonomyPage } from "@field/shared";
 import { usePages } from "../../lib/catalogue";
+import { bundledCatalogue } from "../../lib/catalogueMode";
 export default function Search() {
   const [input, setInput] = useState(""),
     [term, setTerm] = useState(""),
@@ -132,33 +133,37 @@ export default function Search() {
                     />
                   </View>
                 )}
-                <Chips>
-                  {[
-                    "Any duration",
-                    "Under 20 minutes",
-                    "20 minutes or longer",
-                  ].map((t, i) => (
-                    <Action
-                      key={t}
-                      label={t}
-                      selected={duration === i}
-                      onPress={() => setDuration(i)}
-                    />
-                  ))}
-                </Chips>
+                {!bundledCatalogue && (
+                  <Chips>
+                    {[
+                      "Any duration",
+                      "Under 20 minutes",
+                      "20 minutes or longer",
+                    ].map((t, i) => (
+                      <Action
+                        key={t}
+                        label={t}
+                        selected={duration === i}
+                        onPress={() => setDuration(i)}
+                      />
+                    ))}
+                  </Chips>
+                )}
                 <Chips>
                   {[
                     [undefined, "Relevance"],
                     ["score", "Score"],
                     ["published", "Newest"],
-                  ].map(([s, label]) => (
-                    <Action
-                      key={label}
-                      label={label!}
-                      selected={sort === s}
-                      onPress={() => setSort(s)}
-                    />
-                  ))}
+                  ]
+                    .filter(([s]) => !bundledCatalogue || s !== "published")
+                    .map(([s, label]) => (
+                      <Action
+                        key={label}
+                        label={label!}
+                        selected={sort === s}
+                        onPress={() => setSort(s)}
+                      />
+                    ))}
                 </Chips>
                 <Chips>
                   <Action

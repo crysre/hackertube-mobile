@@ -1,14 +1,17 @@
 # Fieldnotes
 
-An unofficial native mobile reader for community-recommended YouTube videos. The native app browses recommendations, searches the catalogue and presents original Hacker News discussions. The Worker serves the catalogue, full-text search, discussion evidence and related videos from PostgreSQL.
+An unofficial native mobile reader for community-recommended YouTube videos. The [Android release](https://github.com/crysre/hackertube-mobile/releases/latest) includes the searchable catalogue, recommendations and Hacker News comments. You can browse on first launch in airplane mode. Video playback, uncached thumbnails and external links require internet access.
+
+If you installed the debug-signed LAN preview, uninstall it before installing the release. Android removes the preview's local library and preferences during uninstall.
 
 ```mermaid
 flowchart LR
-  Mobile[Expo iOS / Android] -->|HTTPS| API[Hono on Workers]
+  Mobile[Expo iOS / Android] -->|Default| Snapshot[On-device catalogue]
+  Mobile -->|Optional HTTPS endpoint| API[Hono on Workers]
   API -->|Prisma Neon adapter| DB[(PostgreSQL + pgvector)]
 ```
 
-## Try it on your phone
+## Develop with the LAN preview
 
 With dependencies installed and the publisher archive extracted at `data/hackertube-data`, run one command from the repository root:
 
@@ -37,7 +40,7 @@ Copy-Item apps/mobile/.env.example apps/mobile/.env
 pnpm.cmd --filter @field/mobile start
 ```
 
-In LAN development, Expo Go uses the Metro host and port 8787 when the API URL is unset or points to localhost. Connect the phone and computer to the same Wi-Fi. For a remote API, set EXPO_PUBLIC_API_URL to its HTTPS address. Allow local connections through Windows Firewall on the private network. Use an SDK 54 compatible Expo Go or development build. On Windows, press `a` with an Android emulator running. Native iOS Simulator builds require macOS and Xcode.
+In LAN development, Expo Go replaces localhost in the configured API URL with the Metro host. Connect the phone and computer to the same Wi-Fi. For a remote API, set EXPO_PUBLIC_API_URL to its HTTPS address. Allow local connections through Windows Firewall on the private network. Use an SDK 54 compatible Expo Go or development build. On Windows, press `a` with an Android emulator running. Native iOS Simulator builds require macOS and Xcode.
 
 Open Home to browse the imported catalogue. Library shows the Worker connection status. A successful health check confirms that the Worker is reachable. Catalogue screens also require its database binding and an imported release.
 
@@ -148,11 +151,25 @@ Start the populated API and Expo development server using the PowerShell instruc
 
 The original feed score stays visible in video details. Home combines it with preferred topics, the latest 100 entries per library shelf, previously loaded related-video associations, viewing history and channel/topic diversity. These signals stay in local SQLite or the device query cache. Ranking weights are in apps/mobile/features/ranking.ts.
 
-The device keeps up to 32 recent catalogue/detail query snapshots for seven days, with up to three pages per query and a per-entry size cap. Saved and liked video records persist separately. Offline reading includes text and metadata; thumbnail availability depends on the native image cache.
+In remote mode the device keeps up to 32 recent catalogue/detail query snapshots for seven days, with up to three pages per query and a per-entry size cap. Saved and liked video records persist separately. Offline reading includes text and metadata. Thumbnail availability depends on the native image cache.
 
 The WebView hosts the official YouTube iframe. Its local HTML base URL and iframe origin identify the installed native app, including the Expo Go host when testing there. Playback controls, advertising and restrictions remain with YouTube. Fullscreen and referrer acceptance require real-device verification for each release build. [YouTube client identification requirements](https://developers.google.com/youtube/terms/required-minimum-functionality) · [YouTube iframe events and error codes](https://developers.google.com/youtube/iframe_api_reference)
 
 ## Build a standalone release
+
+Install dependencies and extract the publisher archive as described above. Leave `EXPO_PUBLIC_API_URL` unset, including in mobile environment files. Run these commands from the repository root.
+
+```powershell
+pnpm.cmd --filter @field/api bundle:catalogue
+pnpm.cmd --filter @field/mobile test
+pnpm.cmd --filter @field/mobile exec expo export --platform android
+```
+
+The generator validates the export and writes `apps/mobile/assets/catalogue.cjs`. Regenerate it to update the snapshot before a native build. The generated file is ignored by Git and must be present on the build machine. The publisher omits durations and publication dates, so this mode hides duration filters and newest-first sorting.
+
+For an APK, run Expo prebuild for Android, then use Android Studio's **Generate Signed Bundle / APK** with the release keystore. Keep that key for future updates. Test a fresh installation in airplane mode by opening Home, searching for “linear algebra”, reading comments and using Surprise me. Reconnect to check YouTube playback.
+
+## Build with a hosted catalogue
 
 For use away from the preview computer, provision the Neon branch, apply the migration, import the export, set the Worker secret and deploy as described above. Check the deployed HTTPS feed URL before building. A populated response from /api/v1/feed?limit=1 verifies catalogue access in addition to Worker liveness.
 

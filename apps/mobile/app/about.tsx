@@ -4,6 +4,7 @@ import { Action, Copy, Heading, Screen } from "../components/ui";
 import { appName } from "@field/shared";
 import notices from "../assets/notices.json";
 import { useState } from "react";
+import { bundledCatalogue } from "../lib/catalogueMode";
 
 export default function About() {
   const [show, setShow] = useState(false);
@@ -53,17 +54,17 @@ export default function About() {
           <Copy title>Privacy policy</Copy>
           <Copy>
             Your saves, likes, watch history, recent searches and topic
-            preferences stay on this device. Home ranks recommendations locally.
-            Catalogue requests send the requested page, search text or filters
-            to the API. The service uses IP addresses for rate limiting and logs
-            request paths, status and timing.
+            preferences stay on this device. Home ranks recommendations locally.{" "}
+            {bundledCatalogue
+              ? "The catalogue is stored on this device. Searches and filters run offline."
+              : "Catalogue requests send the requested page, search text or filters to the API. The service uses IP addresses for rate limiting and logs request paths, status and timing."}
           </Copy>
           <Copy>
             Loading thumbnails and playing videos connects to YouTube
             infrastructure. The embedded player receives the app identifier.
-            Opening a discussion connects to Hacker News. Library controls let
-            you clear watch history and cached catalogue pages. Removing the app
-            removes its local data, subject to device backup settings.
+            Opening a discussion connects to Hacker News. You can clear watch
+            history in Library. Removing the app removes its local data, subject
+            to device backup settings.
           </Copy>
           <Action
             label="Google privacy policy"

@@ -6,8 +6,14 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import { Appearance, useColorScheme } from "react-native";
 import { library, useLibraryRevision } from "../stores/library";
 import { attachOfflineCache } from "../lib/offline";
+import { bundledCatalogue } from "../lib/catalogueMode";
 import { Notice, Screen, ThemeContext, resolveTheme } from "../components/ui";
-const client = new QueryClient();
+const client = new QueryClient({
+  defaultOptions: {
+    queries: { networkMode: bundledCatalogue ? "always" : "online" },
+    mutations: { networkMode: bundledCatalogue ? "always" : "online" },
+  },
+});
 export default function Layout() {
   useLibraryRevision();
   const system = useColorScheme();
@@ -17,7 +23,8 @@ export default function Layout() {
   useEffect(() => {
     let stop: (() => void) | undefined;
     try {
-      stop = attachOfflineCache(client, library());
+      const store = library();
+      if (!bundledCatalogue) stop = attachOfflineCache(client, store);
       setReady(true);
     } catch {
       setFailed(true);

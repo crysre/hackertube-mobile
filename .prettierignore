@@ -4,3 +4,4 @@ pnpm-lock.yaml
 **/.wrangler
 **/.expo
 data
+apps/mobile/assets/catalogue.cjs

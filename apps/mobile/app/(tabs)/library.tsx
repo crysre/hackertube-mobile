@@ -7,6 +7,7 @@ import { VideoCard } from "../../components/videos";
 import { library, useLibraryRevision, changeLocal } from "../../stores/library";
 import type { Shelf } from "../../lib/localRepository";
 import { useServiceHealth } from "../../hooks/useServiceHealth";
+import { bundledCatalogue } from "../../lib/catalogueMode";
 export default function Library() {
   const [kind, setKind] = useState<Shelf>("saved"),
     [limit, setLimit] = useState(30);
@@ -91,41 +92,49 @@ export default function Library() {
                 }
               />
             )}
-            <Action
-              label="Clear catalogue cache"
-              onPress={() =>
-                Alert.alert(
-                  "Clear cached catalogue?",
-                  "Saved and liked videos stay in your library.",
-                  [
-                    { text: "Cancel", style: "cancel" },
-                    {
-                      text: "Clear",
-                      onPress: async () => {
-                        await client.cancelQueries();
-                        library().clearCache();
-                        client.removeQueries({
-                          predicate: (q) =>
-                            ["detail", "catalogue"].includes(
-                              String(q.queryKey[0]),
-                            ),
-                        });
-                      },
-                    },
-                  ],
-                )
-              }
-            />
-            <Notice
-              message={
-                health.isSuccess
-                  ? "Service connected"
-                  : health.isPending
-                    ? "Checking connection…"
-                    : "Service unreachable"
-              }
-              retry={health.isError ? () => void health.refetch() : undefined}
-            />
+            {bundledCatalogue ? (
+              <Notice message="Catalogue available offline" />
+            ) : (
+              <>
+                <Action
+                  label="Clear catalogue cache"
+                  onPress={() =>
+                    Alert.alert(
+                      "Clear cached catalogue?",
+                      "Saved and liked videos stay in your library.",
+                      [
+                        { text: "Cancel", style: "cancel" },
+                        {
+                          text: "Clear",
+                          onPress: async () => {
+                            await client.cancelQueries();
+                            library().clearCache();
+                            client.removeQueries({
+                              predicate: (q) =>
+                                ["detail", "catalogue"].includes(
+                                  String(q.queryKey[0]),
+                                ),
+                            });
+                          },
+                        },
+                      ],
+                    )
+                  }
+                />
+                <Notice
+                  message={
+                    health.isSuccess
+                      ? "Service connected"
+                      : health.isPending
+                        ? "Checking connection…"
+                        : "Service unreachable"
+                  }
+                  retry={
+                    health.isError ? () => void health.refetch() : undefined
+                  }
+                />
+              </>
+            )}
           </View>
         }
       />

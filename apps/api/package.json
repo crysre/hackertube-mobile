@@ -8,6 +8,7 @@
     "test": "vitest run",
     "generate": "prisma generate",
     "import:dataset": "tsx --env-file-if-exists=.env scripts/import.ts",
+    "bundle:catalogue": "tsx scripts/bundle-catalogue.ts",
     "phone": "tsx scripts/phone.ts"
   },
   "dependencies": {

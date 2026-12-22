@@ -6,5 +6,6 @@ node_modules/
 .wrangler/
 dist/
 data/
+apps/mobile/assets/catalogue.cjs
 coverage/
 *.tsbuildinfo
